@@ -44,10 +44,16 @@ function formatLocalTimestamp(date: Date): string {
 }
 
 export interface MotoristIntakeFlowProps {
+  preselectedCategory?: BreakdownCategoryId | null
+  preselectionToken?: number
   onStateChange?: (draft: MotoristRequestDraft, step: IntakeFlowStep) => void
 }
 
-export function MotoristIntakeFlow({ onStateChange }: MotoristIntakeFlowProps) {
+export function MotoristIntakeFlow({
+  preselectedCategory = null,
+  preselectionToken = 0,
+  onStateChange,
+}: MotoristIntakeFlowProps) {
   const [step, setStep] = useState<IntakeFlowStep>('form')
   const [draft, setDraft] = useState<MotoristRequestDraft>(EMPTY_DRAFT)
   const [errors, setErrors] = useState<MotoristRequestValidationErrors>({})
@@ -56,10 +62,43 @@ export function MotoristIntakeFlow({ onStateChange }: MotoristIntakeFlowProps) {
   const [previewError, setPreviewError] = useState<string | null>(null)
   const [simulateErrorOnPreview, setSimulateErrorOnPreview] = useState(false)
   const [previewCreatedAt, setPreviewCreatedAt] = useState<string | null>(null)
+  const [preselectionAnnouncement, setPreselectionAnnouncement] = useState<
+    string | null
+  >(null)
 
   const errorSummaryRef = useRef<HTMLDivElement | null>(null)
   const stepHeadingRef = useRef<HTMLHeadingElement | null>(null)
   const timerRef = useRef<number | null>(null)
+  const lastTokenRef = useRef<number>(0)
+
+  useEffect(() => {
+    if (
+      preselectedCategory &&
+      preselectionToken > 0 &&
+      preselectionToken !== lastTokenRef.current
+    ) {
+      lastTokenRef.current = preselectionToken
+      setDraft((prev) => {
+        const nextDraft = { ...prev, breakdownCategory: preselectedCategory }
+        if (hasAttemptedReview) {
+          setErrors(validateMotoristDraft(nextDraft))
+        } else {
+          setErrors((prevErrors) => {
+            if (!prevErrors.breakdownCategory) return prevErrors
+            const nextErrors = { ...prevErrors }
+            delete nextErrors.breakdownCategory
+            return nextErrors
+          })
+        }
+        return nextDraft
+      })
+      setPreviewError(null)
+      setStep('form')
+      setPreselectionAnnouncement(
+        `${getBreakdownCategoryLabel(preselectedCategory)} preselected in your request draft.`,
+      )
+    }
+  }, [preselectedCategory, preselectionToken, hasAttemptedReview])
 
   useEffect(() => {
     onStateChange?.(draft, step)
@@ -157,6 +196,7 @@ export function MotoristIntakeFlow({ onStateChange }: MotoristIntakeFlowProps) {
     setPreviewError(null)
     setSimulateErrorOnPreview(false)
     setPreviewCreatedAt(null)
+    setPreselectionAnnouncement(null)
     setStep('form')
   }
 
@@ -227,13 +267,32 @@ export function MotoristIntakeFlow({ onStateChange }: MotoristIntakeFlowProps) {
           className="roadix-step-enter rounded-3xl border border-border-subtle bg-surface p-5 shadow-[var(--shadow-card)] sm:p-8"
         >
           <SectionHeader
-            as="h1"
+            as="h2"
             className="border-b border-border-subtle pb-6"
             description="No sign-in required. Choose your vehicle and breakdown category, then describe where you are stopped. Browser geolocation and map pin confirmation are not connected in this prototype."
             id="intake-heading"
             title="Roadside assistance request draft"
             trailing={<StatusBadge tone="ready">Guest SOS ready</StatusBadge>}
           />
+
+          <div aria-live="polite" className="sr-only">
+            {preselectionAnnouncement ?? ''}
+          </div>
+
+          {preselectionAnnouncement && draft.breakdownCategory && (
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-subtle bg-porcelain px-4 py-3 text-sm text-chassis">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <CategoryBadge
+                  category={draft.breakdownCategory}
+                  label={getBreakdownCategoryLabel(draft.breakdownCategory)}
+                />
+                <span className="text-xs font-medium text-ink-muted sm:text-sm">
+                  Preselected from service discovery — choose your vehicle and
+                  location to continue.
+                </span>
+              </div>
+            </div>
+          )}
 
           {errorEntries.length > 0 && (
             <div
@@ -517,7 +576,7 @@ export function MotoristIntakeFlow({ onStateChange }: MotoristIntakeFlowProps) {
           className="roadix-step-enter rounded-3xl border border-border-subtle bg-surface p-5 shadow-[var(--shadow-card)] sm:p-8"
         >
           <SectionHeader
-            as="h1"
+            as="h2"
             className="border-b border-border-subtle pb-6"
             description="Confirm the details below. Continuing generates a local prototype summary only—no request is sent and no mechanic is dispatched."
             headingRef={stepHeadingRef}
@@ -669,7 +728,7 @@ export function MotoristIntakeFlow({ onStateChange }: MotoristIntakeFlowProps) {
             </div>
 
             <SectionHeader
-              as="h1"
+              as="h2"
               className="mt-5 border-b border-border-subtle pb-6"
               description="This summary exists only in your current browser tab. No roadside request was transmitted, and no mechanic has been notified or assigned."
               headingRef={stepHeadingRef}

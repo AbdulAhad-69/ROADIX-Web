@@ -14,7 +14,7 @@ import {
   validateMotoristDraft,
 } from '../src/features/motorist-intake/validation.ts'
 
-test('exposes only source-supported vehicle types and breakdown categories', () => {
+test('exposes all approved vehicle types and breakdown categories', () => {
   assert.deepEqual(
     VEHICLE_TYPES.map((item) => item.label),
     ['Passenger car', 'Motorcycle', 'Light commercial vehicle'],
@@ -27,6 +27,7 @@ test('exposes only source-supported vehicle types and breakdown categories', () 
       'Overheating / engine failure',
       'Fuel',
       'Towing',
+      'Other mechanical issue',
     ],
   )
 })

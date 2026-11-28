@@ -7,6 +7,7 @@
 - Complete discovery before feature implementation.
 - Keep unknown requirements marked unknown.
 - Do not put credentials or secrets in source or documentation.
+- Milestone 2 explicitly includes all 6 breakdown categories in Web Service Discovery and `MotoristIntakeFlow` (`Battery / electrical issue`, `Puncture`, `Overheating / engine failure`, `Fuel`, `Towing`, and `Other mechanical issue`), mapped to the 6 approved semantic colors.
 
 ## Verified project facts
 

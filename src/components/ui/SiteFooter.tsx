@@ -3,7 +3,7 @@ import { PhoneAlertIcon, ShieldCheckIcon } from './Icons.tsx'
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-border-subtle bg-surface">
+    <footer className="border-t border-border-subtle bg-surface">
       <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 px-4 py-10 sm:px-6 md:grid-cols-12 lg:px-8">
         <div className="md:col-span-5">
           <div className="flex items-center gap-3">

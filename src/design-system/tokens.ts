@@ -106,7 +106,13 @@ export const SERVICE_CATEGORY_STYLES: Record<
   },
 }
 
-export type StatusTone = 'neutral' | 'prototype' | 'emergency' | 'ready' | 'info'
+export type StatusTone =
+  | 'neutral'
+  | 'dark'
+  | 'prototype'
+  | 'emergency'
+  | 'ready'
+  | 'info'
 
 export const STATUS_TONE_CLASSES: Record<
   StatusTone,
@@ -115,6 +121,10 @@ export const STATUS_TONE_CLASSES: Record<
   neutral: {
     container: 'border-border-subtle bg-surface-subtle text-chassis-soft',
     dot: 'bg-ink-subtle',
+  },
+  dark: {
+    container: 'border-slate-700 bg-chassis-soft text-slate-200',
+    dot: 'bg-[#34D399]',
   },
   prototype: {
     container:

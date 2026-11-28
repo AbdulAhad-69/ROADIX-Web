@@ -9,6 +9,7 @@
 - [x] Prepare Antigravity instructions and startup guide.
 - [x] Implement front-end-only motorist request-intake prototype with validation unit tests (no backend, maps, geolocation, auth, uploads, dispatch, notifications, or payments).
 - [x] Complete Milestone 1: Web design system tokens, self-hosted Plus Jakarta Sans + Inter fonts, reusable UI primitives, ROADIX SVG favicon, Nano Banana editorial artwork, responsive shell, token tests, and 4-viewport visual QA (`375px`, `768px`, `1024px`, `1440px`).
+- [x] Complete Milestone 2: Emergency-first homepage (`HeroSection`, `ServiceDiscoverySection` with real 6-category preselection into `MotoristIntakeFlow`, `HowItWorksSection`, `QuoteTransparencySection`), bespoke Nano Banana hero & cutaway assets, WCAG AA verification (`0` failures), and 4-viewport visual QA.
 
 ## Next decisions
 

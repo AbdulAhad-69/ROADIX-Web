@@ -42,6 +42,11 @@ export const BREAKDOWN_CATEGORIES = [
     label: 'Towing',
     hint: 'Vehicle cannot be driven and needs recovery transport',
   },
+  {
+    id: 'other',
+    label: 'Other mechanical issue',
+    hint: 'Unlisted roadside fault, steering, brake, or diagnostic check',
+  },
 ] as const
 
 export type VehicleTypeId = (typeof VEHICLE_TYPES)[number]['id']

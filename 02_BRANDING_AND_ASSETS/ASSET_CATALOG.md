@@ -9,6 +9,8 @@
 | Capstone slide imagery | ROADIX executive presentation | Project presentation/reference | Source copy preserved; screenshots not extracted into Web assets | 00_PROJECT_DISCOVERY/source_materials |
 | ROADIX SVG favicon | Derived from shared `roadix-mark.png` | Browser tab icon replacing Vite starter favicon | Implemented in Milestone 1 | `public/favicon.svg` |
 | ROADIX highway beacon artwork | Original editorial artwork generated via Nano Banana (`image-generator`) and optimized to WebP (`1120×840`, 76.8 KB) | Companion visual in Milestone 1 responsive shell | Selected from 3 explored concepts; zero text/watermarks | `src/assets/roadix-dispatch-artwork.webp` |
+| ROADIX expressway hero artwork | Original 3:2 editorial artwork generated via Nano Banana (`image-generator`) and optimized to WebP (`1248×832`, 66.8 KB) | Milestone 2 emergency-first Hero centerpiece | Selected from 2 fresh M2 hero concepts; zero text/watermarks | `src/assets/roadix-hero-expressway.webp` |
+| ROADIX technical cutaway artwork | Original editorial automotive cutaway generated via Nano Banana (`image-generator`) and optimized to WebP (`1120×840`, 130.3 KB) | Milestone 2 Transparent Quotation & Diagnostics visual | Evaluated in M1/M2 exploration; zero text/watermarks | `src/assets/roadix-diagnostics-cutaway.webp` |
 
 ## Asset handling
 

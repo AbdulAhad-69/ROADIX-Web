@@ -4,9 +4,10 @@ import { CloseIcon, MenuIcon, PhoneAlertIcon } from './Icons.tsx'
 import { StatusBadge } from './StatusBadge.tsx'
 
 const NAV_LINKS = [
+  { href: '#services', label: 'Services' },
+  { href: '#how-it-works', label: 'How It Works' },
+  { href: '#quote-standard', label: 'Quote Standard' },
   { href: '#request-intake', label: 'Request Draft' },
-  { href: '#roadix-overview', label: 'How It Works' },
-  { href: '#emergency-safety', label: '999 Safety' },
 ] as const
 
 export function SiteHeader() {
@@ -59,7 +60,10 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <StatusBadge className="whitespace-nowrap" tone="prototype">
+          <StatusBadge
+            className="hidden whitespace-nowrap xl:inline-flex"
+            tone="prototype"
+          >
             Local prototype
           </StatusBadge>
           <a
