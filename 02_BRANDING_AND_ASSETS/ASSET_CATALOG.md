@@ -11,6 +11,7 @@
 | ROADIX highway beacon artwork | Original editorial artwork generated via Nano Banana (`image-generator`) and optimized to WebP (`1120×840`, 76.8 KB) | Companion visual in Milestone 1 responsive shell | Selected from 3 explored concepts; zero text/watermarks | `src/assets/roadix-dispatch-artwork.webp` |
 | ROADIX expressway hero artwork | Original 3:2 editorial artwork generated via Nano Banana (`image-generator`) and optimized to WebP (`1248×832`, 66.8 KB) | Milestone 2 emergency-first Hero centerpiece | Selected from 2 fresh M2 hero concepts; zero text/watermarks | `src/assets/roadix-hero-expressway.webp` |
 | ROADIX technical cutaway artwork | Original editorial automotive cutaway generated via Nano Banana (`image-generator`) and optimized to WebP (`1120×840`, 130.3 KB) | Milestone 2 Transparent Quotation & Diagnostics visual | Evaluated in M1/M2 exploration; zero text/watermarks | `src/assets/roadix-diagnostics-cutaway.webp` |
+| ROADIX precision quote-gate artwork | Original editorial still-life (diagnostic dial gauge, slate caliper, wrench, emerald verification seal) generated via Nano Banana (`image-generator`) and optimized to WebP (`1120×840`, 48.0 KB) | Milestone 3 Request Lifecycle empty state and quotation approval anchor | Selected from 2 fresh M3 concepts; zero text/watermarks | `src/assets/roadix-quote-precision.webp` |
 
 ## Asset handling
 

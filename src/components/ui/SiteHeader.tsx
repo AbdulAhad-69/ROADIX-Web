@@ -7,7 +7,8 @@ const NAV_LINKS = [
   { href: '#services', label: 'Services' },
   { href: '#how-it-works', label: 'How It Works' },
   { href: '#quote-standard', label: 'Quote Standard' },
-  { href: '#request-intake', label: 'Request Draft' },
+  { href: '#request-intake-section', label: 'Request Draft' },
+  { href: '#lifecycle-demo', label: 'Lifecycle Demo' },
 ] as const
 
 export function SiteHeader() {
@@ -51,7 +52,7 @@ export function SiteHeader() {
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
-              className="inline-flex min-h-10 items-center whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-medium text-ink-muted transition-[background-color,color] duration-150 ease-[var(--ease-roadix)] hover:bg-surface-subtle hover:text-chassis"
+              className="inline-flex min-h-10 items-center whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-medium text-ink-muted transition-[background-color,color] duration-150 ease-[var(--ease-roadix)] hover:bg-surface-subtle hover:text-chassis xl:px-3.5"
               href={link.href}
             >
               {link.label}
@@ -60,12 +61,11 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <StatusBadge
-            className="hidden whitespace-nowrap xl:inline-flex"
-            tone="prototype"
-          >
-            Local prototype
-          </StatusBadge>
+          <span className="hidden xl:inline-flex">
+            <StatusBadge className="whitespace-nowrap" tone="prototype">
+              Local prototype
+            </StatusBadge>
+          </span>
           <a
             className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-xl border border-crimson-border bg-crimson-soft px-3.5 py-2 text-xs font-bold text-crimson-hover transition-[background-color,border-color] duration-150 ease-[var(--ease-roadix)] hover:border-crimson hover:bg-crimson hover:text-white"
             href="tel:999"

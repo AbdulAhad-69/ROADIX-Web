@@ -8,6 +8,7 @@
 - Keep unknown requirements marked unknown.
 - Do not put credentials or secrets in source or documentation.
 - Milestone 2 explicitly includes all 6 breakdown categories in Web Service Discovery and `MotoristIntakeFlow` (`Battery / electrical issue`, `Puncture`, `Overheating / engine failure`, `Fuel`, `Towing`, and `Other mechanical issue`), mapped to the 6 approved semantic colors.
+- Milestone 3 demonstrates the post-intake request lifecycle (Stages 1–6) and itemized quotation approval/revision workflow using strictly local synthetic demonstration state. All illustrative provider profiles and BDT quotation examples are visibly labeled synthetic and do not establish real ROADIX pricing, live mechanic availability, tracking, communication, or payment integrations.
 
 ## Verified project facts
 

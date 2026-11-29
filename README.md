@@ -13,7 +13,7 @@ The web project is independent from C:\Users\aahad\ROADIX-Mobile. Source PDFs an
 
 ## Current foundation
 
-The browser app uses React 19, TypeScript, Vite 8, Tailwind CSS 4, self-hosted `Plus Jakarta Sans` and `Inter` fonts, and the Supabase JavaScript client package. It currently provides the Milestone 1 design system and Milestone 2 emergency-first homepage (hero with 999 safety distinction, 6 color-coded interactive service discovery cards wired to real preselection, 4-stage workflow overview, transparent quote approval standard, and the 3-step local motorist request-intake prototype). Supabase, maps, geolocation, uploads, dispatch, sign-in, notifications, and payments are not configured or connected.
+The browser app uses React 19, TypeScript, Vite 8, Tailwind CSS 4, self-hosted `Plus Jakarta Sans` and `Inter` fonts, and the Supabase JavaScript client package. It currently provides the Milestone 1 design system, Milestone 2 emergency-first homepage (hero with 999 safety distinction, 6 color-coded interactive service discovery cards wired to real preselection, 4-stage workflow overview, transparent quote approval standard), the 3-step local motorist request-intake prototype, and the Milestone 3 interactive 6-stage synthetic request lifecycle and quotation approval/revision demonstration. Supabase, maps, geolocation, uploads, dispatch, sign-in, notifications, and payments are not configured or connected.
 
 ## Local development
 

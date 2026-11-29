@@ -47,12 +47,14 @@ export interface MotoristIntakeFlowProps {
   preselectedCategory?: BreakdownCategoryId | null
   preselectionToken?: number
   onStateChange?: (draft: MotoristRequestDraft, step: IntakeFlowStep) => void
+  onLaunchLifecycle?: (draft: MotoristRequestDraft) => void
 }
 
 export function MotoristIntakeFlow({
   preselectedCategory = null,
   preselectionToken = 0,
   onStateChange,
+  onLaunchLifecycle,
 }: MotoristIntakeFlowProps) {
   const [step, setStep] = useState<IntakeFlowStep>('form')
   const [draft, setDraft] = useState<MotoristRequestDraft>(EMPTY_DRAFT)
@@ -799,21 +801,34 @@ export function MotoristIntakeFlow({
               )}
             </dl>
 
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <Button
-                leadingIcon={<ArrowLeftIcon className="h-4 w-4" />}
-                onClick={handleEditDetails}
-                variant="primary"
-              >
-                Edit this draft
-              </Button>
-              <Button
-                onClick={handleResetDraft}
-                size="md"
-                variant="secondary"
-              >
-                Start a new draft
-              </Button>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+              {onLaunchLifecycle && (
+                <Button
+                  data-launch-lifecycle="true"
+                  onClick={() => onLaunchLifecycle(draft)}
+                  trailingIcon={<ArrowRightIcon className="h-4 w-4" />}
+                  variant="emergency"
+                >
+                  Open 6-stage lifecycle demo
+                </Button>
+              )}
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Button
+                  leadingIcon={<ArrowLeftIcon className="h-4 w-4" />}
+                  onClick={handleEditDetails}
+                  size="md"
+                  variant="secondary"
+                >
+                  Edit this draft
+                </Button>
+                <Button
+                  onClick={handleResetDraft}
+                  size="md"
+                  variant="ghost"
+                >
+                  Start a new draft
+                </Button>
+              </div>
             </div>
           </section>
         )}

@@ -18,6 +18,7 @@ import {
   MotoristIntakeFlow,
   type IntakeFlowStep,
 } from './features/motorist-intake/MotoristIntakeFlow.tsx'
+import { RequestLifecycleDemo } from './features/request-lifecycle/RequestLifecycleDemo.tsx'
 import {
   EMPTY_DRAFT,
   getBreakdownCategoryLabel,
@@ -57,6 +58,9 @@ function App() {
   const [preselectedCategory, setPreselectedCategory] =
     useState<BreakdownCategoryId | null>(null)
   const [preselectionToken, setPreselectionToken] = useState(0)
+  const [lifecycleDraft, setLifecycleDraft] =
+    useState<MotoristRequestDraft | null>(null)
+  const [lifecycleLaunchToken, setLifecycleLaunchToken] = useState(0)
 
   const handleFlowStateChange = useCallback(
     (nextDraft: MotoristRequestDraft, nextStep: IntakeFlowStep) => {
@@ -81,6 +85,12 @@ function App() {
 
   const handleBrowseServices = useCallback(() => {
     scrollToSection('services')
+  }, [])
+
+  const handleLaunchLifecycle = useCallback((draft: MotoristRequestDraft) => {
+    setLifecycleDraft({ ...draft })
+    setLifecycleLaunchToken((token) => token + 1)
+    scrollToSection('lifecycle-demo')
   }, [])
 
   const hasSelections =
@@ -121,6 +131,7 @@ function App() {
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-8 xl:gap-10">
               <div className="lg:col-span-8">
                 <MotoristIntakeFlow
+                  onLaunchLifecycle={handleLaunchLifecycle}
                   onStateChange={handleFlowStateChange}
                   preselectedCategory={preselectedCategory}
                   preselectionToken={preselectionToken}
@@ -237,7 +248,7 @@ function App() {
                     className="font-display text-base font-bold tracking-[-0.015em] text-chassis"
                     id="prototype-boundaries-heading"
                   >
-                    Milestone 2 scope boundary
+                    Milestone 3 scope boundary
                   </h3>
                   <ul className="mt-4 space-y-3.5 border-t border-border-subtle pt-4">
                     {INTAKE_BOUNDARY_NOTES.map((item) => (
@@ -261,6 +272,12 @@ function App() {
             </div>
           </div>
         </section>
+
+        <RequestLifecycleDemo
+          launchToken={lifecycleLaunchToken}
+          onEditIntakeDraft={handleStartRequest}
+          submittedDraft={lifecycleDraft}
+        />
       </main>
 
       <SiteFooter />
