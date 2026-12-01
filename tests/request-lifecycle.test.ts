@@ -112,3 +112,32 @@ test('preserves previous quotation as superseded on revision and invalidates pri
   assert.equal(approvedV2.state.approvedVersion, 2)
   assert.equal(approvedV2.state.stage, 'service_started')
 })
+
+test('keeps earlier quotations strictly immutable across multiple revisions and approves only the active version', () => {
+  const s1 = createLifecycleState(SAMPLE_SYNTHETIC_DRAFT, 'synthetic_sample')
+  const v1Snapshot = structuredClone(getActiveQuotation(s1))
+
+  const { state: s2 } = requestQuotationRevision(s1, 'use_own_part', '')
+  const v2Snapshot = structuredClone(getActiveQuotation(s2))
+
+  const { state: s3 } = requestQuotationRevision(s2, 'essential_labor_only', '')
+  const { state: s3Approved } = approveActiveQuotation(s3, true)
+
+  const history = getSupersededQuotations(s3Approved)
+  const active = getActiveQuotation(s3Approved)
+
+  assert.equal(history.length, 2)
+  assert.equal(history[0].version, 1)
+  assert.equal(history[0].status, 'superseded')
+  assert.deepEqual(history[0].items, v1Snapshot.items)
+  assert.equal(history[0].total, v1Snapshot.total)
+
+  assert.equal(history[1].version, 2)
+  assert.equal(history[1].status, 'superseded')
+  assert.deepEqual(history[1].items, v2Snapshot.items)
+  assert.equal(history[1].total, v2Snapshot.total)
+
+  assert.equal(active.version, 3)
+  assert.equal(active.status, 'approved')
+  assert.equal(s3Approved.approvedVersion, 3)
+})

@@ -112,6 +112,7 @@ export function RequestLifecycleDemo({
     }
     setIsTransitioning(false)
     setStageError(null)
+    setDecisionMode('approve')
     setApprovalChecked(false)
     setSimulateApprovalError(false)
     setRevisionReason('')
