@@ -7,6 +7,7 @@
 | Layer | Selection | Reason |
 |---|---|---|
 | UI | React 19, TypeScript | Web-specific sources already select React/TypeScript; typed feature boundaries suit this multi-role client |
+| Routing | `react-router` v8.5.4 (MIT) | Client-side public landing, auth screens, unauthorized boundary, and protected `/app/*` role workspaces |
 | Build/dev server | Vite 8 | Fast local development and production bundling; official React TypeScript template |
 | Styling | Tailwind CSS 4 through @tailwindcss/vite | Requested candidate and official Vite integration |
 | Typography | `@fontsource-variable/plus-jakarta-sans` + `@fontsource-variable/inter` (OFL-1.1) | Approved offline self-hosted heading/body font pairing bundled as local `.woff2` assets (zero CDN or tracking dependency) |

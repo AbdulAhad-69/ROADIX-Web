@@ -1,6 +1,6 @@
 # Technical Architecture
 
-**Status:** recommended initial Web architecture; no backend account is connected.
+**Status:** Connected Web application running against the independent `ROADIX-Web` Supabase project (`qxintplwknofnzdzhqhh`, `ap-southeast-1`, PostgreSQL `17.12`); `.env.local` holds `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
 ## System boundary
 
@@ -18,19 +18,11 @@ ROADIX Web is an independent client project and should use its own Supabase proj
 
 ## Frontend architecture
 
-Organize by app shell and product features. Keep components accessible; put typed external-service clients under src/lib; isolate feature-specific state and screens under src/features. Avoid premature state libraries. Add a router only when approved page journeys need one. Validate external input at trust boundaries when feature work starts.
-
-## Backend architecture
-
-Do not add Express/Node as a second service at foundation stage. Supabase Edge Functions use TypeScript and a Deno-compatible runtime and can hold credentials for bounded integrations such as signed media uploads or webhook verification. SQL functions/migrations own transaction-safe rules that require database atomicity. Reassess a dedicated Node API only if sustained background work, unsupported runtime needs, or measured throughput justify its operational cost.
-
-## Data architecture
-
-PostgreSQL is recommended over MongoDB because core ROADIX objects are related and transactional: identities, provider profiles, requests, dispatch attempts, quote versions, approvals, settlements, and reviews. PostGIS supports indexed geography queries. Use UUID keys, constraints, foreign keys, explicit state-transition rules, and audit records. Keep money exact. A full schema is pending product decisions and is not created here.
+Organize by app shell, route-split lazy chunks (`App.tsx` + `vite.config.ts` Rolldown `codeSplitting`), and product features (`src/features/home/`, `src/features/auth/`, `src/features/workspace/`, `src/features/app-data/`). Route with `react-router` across `/`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/callback`, `/unauthorized`, and protected role namespaces `/app`, `/app/motorist/*`, `/app/mechanic/*`, and `/app/admin/*`. Keep typed external-service clients under `src/lib` and `src/features/app-data/`. Validate all form inputs at client trust boundaries and enforce authorization at the database layer.
 
 ## Authentication and authorization
 
-The motorist concept supports guest SOS; protected mechanic and admin operations require authenticated identities. Exact Web guest access and sign-in providers are open. If Supabase Auth is approved, use supported password/OAuth methods and keep access rules in RLS plus server-side authorization. Hiding a client button is not authorization. Never expose service-role keys in browser code.
+Public homepage (`AppEntryPage`, `HomeBentoSection`, `HomeWorkflowPreview`, `HomeFaqSection`) remains accessible on `/`. Protected workspaces use `@supabase/supabase-js` with explicit `flowType: 'pkce'`, `detectSessionInUrl: false` (deterministic single-pass exchange in `/auth/callback` and `/reset-password`), deduplicated `/auth/v1/settings` checks, session validation via `getUser()`, and Google/GitHub/Facebook OAuth + password recovery wired to `public.profiles`, `public.mechanic_profiles`, and `public.admin_audit_logs` (`supabase/migrations/202612130001_phase_a_auth_and_profiles.sql` through `202612130005_auth_profile_sync_and_linking.sql`). `ProtectedRoute` and `RoleRedirect` enforce session and role guards on the router, while PostgreSQL `handle_new_user()`, `handle_user_updated()`, `ensure_user_profile()`, column-guard triggers, `FORCE ROW LEVEL SECURITY`, `public.submit_mechanic_onboarding()`, and `public.admin_review_mechanic()` ensure clients can never self-grant `admin` or verified `mechanic` privileges. Service-role keys are strictly excluded from browser code (`VITE_*` holds only public URL and publishable key).
 
 ## Realtime and state
 

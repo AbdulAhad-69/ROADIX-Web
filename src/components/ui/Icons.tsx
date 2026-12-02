@@ -201,6 +201,110 @@ export function CloseIcon(props: IconProps) {
   )
 }
 
+export function UserIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <circle cx="12" cy="8.5" r="3.5" />
+      <path d="M5.5 19.5a6.5 6.5 0 0 1 13 0" />
+    </BaseIcon>
+  )
+}
+
+export function LockIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <rect height="9" rx="2" width="14" x="5" y="11" />
+      <path d="M8 11V8a4 4 0 1 1 8 0v3" />
+    </BaseIcon>
+  )
+}
+
+export function EyeIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+      <circle cx="12" cy="12" r="2.5" />
+    </BaseIcon>
+  )
+}
+
+export function EyeOffIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M3 3l18 18" />
+      <path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a16.8 16.8 0 0 1-3.3 3.9" />
+      <path d="M6.5 8.1A16.5 16.5 0 0 0 2.5 12s3.5 6 9.5 6c1.5 0 2.9-.3 4.1-.8" />
+    </BaseIcon>
+  )
+}
+
+export function LogOutIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M9 4.5H6a1.5 1.5 0 0 0-1.5 1.5v12A1.5 1.5 0 0 0 6 19.5h3" />
+      <path d="M16 16l4-4-4-4M9.5 12H20" />
+    </BaseIcon>
+  )
+}
+
+export function LayoutGridIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <rect height="7" rx="1.5" width="7" x="3.5" y="3.5" />
+      <rect height="7" rx="1.5" width="7" x="13.5" y="3.5" />
+      <rect height="7" rx="1.5" width="7" x="3.5" y="13.5" />
+      <rect height="7" rx="1.5" width="7" x="13.5" y="13.5" />
+    </BaseIcon>
+  )
+}
+
+export function ClipboardListIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <rect height="15" rx="2" width="14" x="5" y="5" />
+      <path d="M9 5V3.5h6V5" />
+      <path d="M9 10.5h6M9 14.5h4" />
+    </BaseIcon>
+  )
+}
+
+export function UsersIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <circle cx="9" cy="8.5" r="3" />
+      <path d="M3.5 19a5.5 5.5 0 0 1 11 0" />
+      <circle cx="16.5" cy="9.5" r="2.2" />
+      <path d="M16.5 14a4.5 4.5 0 0 1 4 4.8" />
+    </BaseIcon>
+  )
+}
+
+export function BadgeCheckIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M12 3l2.2 1.8 2.8-.2.9 2.7 2.5 1.3-.9 2.7.9 2.7-2.5 1.3-.9 2.7-2.8-.2L12 19.6 9.8 17.8l-2.8.2-.9-2.7L3.6 14l.9-2.7-.9-2.7 2.5-1.3.9-2.7 2.8.2L12 3Z" />
+      <path d="m9.5 11.5 1.8 1.8 3.5-3.6" />
+    </BaseIcon>
+  )
+}
+
+export function ActivityIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M3 12h4l2.2-6 4 12 2.4-6H21" />
+    </BaseIcon>
+  )
+}
+
+export function SettingsIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M18 6l-1.4 1.4M7.4 16.6 6 18" />
+    </BaseIcon>
+  )
+}
+
 export function ServiceCategoryIcon({
   category,
   className,

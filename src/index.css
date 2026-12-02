@@ -3,6 +3,7 @@
 @theme {
   /* Core ROADIX Brand & Surface Tokens */
   --color-porcelain: #f8fafc;
+  --color-canvas: #f1f5f9;
   --color-surface: #ffffff;
   --color-surface-subtle: #f1f5f9;
   --color-chassis: #0f172a;
@@ -59,19 +60,23 @@
     "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* Elevation & Depth (soft offset shadows, never flat halos) */
+  /* Elevation & Depth (soft offset shadows + hairline perimeter clarity) */
   --shadow-card:
     0 1px 2px rgba(15, 23, 42, 0.04),
-    0 10px 28px -10px rgba(15, 23, 42, 0.08);
+    0 10px 26px -12px rgba(15, 23, 42, 0.08);
   --shadow-card-hover:
-    0 2px 6px rgba(15, 23, 42, 0.05),
-    0 16px 34px -12px rgba(15, 23, 42, 0.12);
+    0 3px 8px rgba(15, 23, 42, 0.06),
+    0 18px 34px -14px rgba(15, 23, 42, 0.14);
+  --shadow-drawer:
+    -12px 0 36px -8px rgba(15, 23, 42, 0.18),
+    -2px 0 8px rgba(15, 23, 42, 0.06);
   --shadow-cta:
     0 1px 2px rgba(153, 27, 27, 0.24),
-    0 10px 22px -8px rgba(220, 38, 38, 0.4);
+    0 10px 22px -8px rgba(220, 38, 38, 0.36);
 
   /* Motion Timing */
   --ease-roadix: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root {
@@ -129,10 +134,43 @@ a {
   outline-offset: 3px;
 }
 
-/* Subtle bespoke browser scrollbar matching Porcelain & Chassis Slate */
+/* Architectural subtle coordinate grid for operational dark hero/panels */
+.roadix-ops-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.roadix-hero-glow {
+  background:
+    radial-gradient(65% 55% at 78% 18%, rgba(37, 99, 235, 0.16), transparent 68%),
+    radial-gradient(50% 45% at 18% 22%, rgba(220, 38, 38, 0.14), transparent 70%);
+}
+
+.roadix-text-gradient {
+  background: linear-gradient(135deg, #ffffff 10%, #cbd5e1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.roadix-bento-card {
+  transition:
+    border-color 180ms var(--ease-roadix),
+    box-shadow 200ms var(--ease-roadix),
+    transform 180ms var(--ease-roadix);
+}
+
+.roadix-bento-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Subtle bespoke browser scrollbar */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
 }
 
 ::-webkit-scrollbar-track {
@@ -149,7 +187,6 @@ a {
   background: var(--color-ink-subtle);
 }
 
-/* Single authored step reveal animation (exponential ease-out, subtle lift) */
 @keyframes roadix-step-in {
   from {
     opacity: 0;
@@ -161,8 +198,66 @@ a {
   }
 }
 
+@keyframes roadix-slide-in-right {
+  from {
+    opacity: 0.7;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes roadix-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes roadix-pulse-soft {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes roadix-float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
 .roadix-step-enter {
   animation: roadix-step-in 220ms var(--ease-roadix) both;
+}
+
+.roadix-drawer-enter {
+  animation: roadix-slide-in-right 240ms var(--ease-drawer) both;
+}
+
+.roadix-toast-enter {
+  animation: roadix-toast-in 220ms var(--ease-roadix) both;
+}
+
+.roadix-skeleton {
+  animation: roadix-pulse-soft 1.4s ease-in-out infinite;
+}
+
+.roadix-float-slow {
+  animation: roadix-float-slow 6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -170,7 +265,11 @@ a {
     scroll-behavior: auto;
   }
 
-  .roadix-step-enter {
+  .roadix-step-enter,
+  .roadix-drawer-enter,
+  .roadix-toast-enter,
+  .roadix-skeleton,
+  .roadix-float-slow {
     animation: none;
   }
 
