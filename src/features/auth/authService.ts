@@ -17,6 +17,8 @@ import type {
 } from './types.ts'
 import {
   isAllowedSignupRole,
+  isDuplicateSignUpUser,
+  mapAuthErrorMessage,
   sanitizeRedirectPath,
   validateForgotPasswordInput,
   validateRegisterInput,
@@ -31,6 +33,8 @@ const SETTINGS_CACHE_TTL_MS = 15_000
 let cachedAvailability: AuthProviderAvailability | null = null
 let cachedAvailabilityAt = 0
 let inFlightAvailability: Promise<AuthProviderAvailability> | null = null
+const inFlightProfileFetches = new Map<string, Promise<UserProfile>>()
+const callbackExchangePromises = new Map<string, Promise<{ type: string | null }>>()
 
 export interface OAuthHandoffIntent {
   redirectPath: string | null
@@ -77,41 +81,6 @@ function mapMechanicProfile(row: MechanicProfileRow): MechanicProfileRecord {
 
 function waitMs(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
-}
-
-function mapAuthErrorMessage(rawMessage: string): string {
-  const lower = rawMessage.toLowerCase()
-  if (lower.includes('email rate limit') || lower.includes('over_email_send_rate_limit')) {
-    return 'Email confirmation rate limit reached on Supabase built-in SMTP (2 emails/hour). Disable "Confirm email" in Supabase Auth Providers for testing or connect custom SMTP.'
-  }
-  if (lower.includes('email not confirmed')) {
-    return 'Your email address is not confirmed yet. Check your inbox or click "Resend confirmation email" below.'
-  }
-  if (lower.includes('invalid login credentials')) {
-    return 'Email or password is incorrect. Check your credentials or use "Forgot password?" to reset.'
-  }
-  if (lower.includes('user already registered')) {
-    return 'An account with this email already exists. Sign in or reset your password instead.'
-  }
-  if (lower.includes('provider is not enabled') || lower.includes('unsupported provider')) {
-    return 'This OAuth provider is currently disabled in the ROADIX-Web Supabase Dashboard.'
-  }
-  if (lower.includes('access_denied')) {
-    return 'Authorization was cancelled at the identity provider before signing in.'
-  }
-  if (lower.includes('identity_already_exists')) {
-    return 'This social account is already linked to another ROADIX user.'
-  }
-  if (lower.includes('same_password') || lower.includes('different from the old password')) {
-    return 'Choose a new password that differs from your current password.'
-  }
-  if (lower.includes('session_not_found') || lower.includes('refresh_token_not_found')) {
-    return 'Your session has expired. Please sign in again.'
-  }
-  if (lower.includes('failed to fetch') || lower.includes('network')) {
-    return 'Network error reaching authentication server. Check your connection and retry.'
-  }
-  return rawMessage
 }
 
 export function saveOAuthHandoffIntent(handoff: OAuthHandoffIntent): void {
@@ -229,7 +198,7 @@ async function selectProfileRow(userId: string): Promise<{
   }
 }
 
-export async function fetchUserProfile(
+async function loadUserProfileInternal(
   userId: string,
   fallbackEmail?: string | null,
 ): Promise<UserProfile> {
@@ -307,6 +276,22 @@ export async function fetchUserProfile(
     mechanicProfile,
     createdAt: profileRow.created_at,
   }
+}
+
+export function fetchUserProfile(
+  userId: string,
+  fallbackEmail?: string | null,
+): Promise<UserProfile> {
+  const existing = inFlightProfileFetches.get(userId)
+  if (existing) {
+    return existing
+  }
+
+  const promise = loadUserProfileInternal(userId, fallbackEmail).finally(() => {
+    inFlightProfileFetches.delete(userId)
+  })
+  inFlightProfileFetches.set(userId, promise)
+  return promise
 }
 
 export async function signInWithPassword(
@@ -492,6 +477,15 @@ export async function registerAccount(
     }
   }
 
+  if (isDuplicateSignUpUser(data.user)) {
+    return {
+      ok: false,
+      code: 'auth_error',
+      message:
+        'An account with this email already exists. Sign in or reset your password instead.',
+    }
+  }
+
   if (!data.session || !data.user) {
     return {
       ok: true,
@@ -624,48 +618,74 @@ export async function completeAuthCallback(
     return { type: parsed.type }
   }
 
-  const supabase = getSupabaseClient()
+  const exchangeKey = parsed.code
+    ? `code:${parsed.code}`
+    : parsed.tokenHash
+      ? `otp:${parsed.tokenHash}:${parsed.type ?? ''}`
+      : null
 
-  if (parsed.code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(parsed.code)
-    if (error) {
-      throw new Error(mapAuthErrorMessage(error.message))
-    }
-  } else if (parsed.tokenHash && parsed.type) {
-    const { error } = await supabase.auth.verifyOtp({
-      token_hash: parsed.tokenHash,
-      type: parsed.type as EmailOtpType,
-    })
-    if (error) {
-      throw new Error(mapAuthErrorMessage(error.message))
-    }
-  } else if (parsed.accessToken && parsed.refreshToken) {
-    const { error } = await supabase.auth.setSession({
-      access_token: parsed.accessToken,
-      refresh_token: parsed.refreshToken,
-    })
-    if (error) {
-      throw new Error(mapAuthErrorMessage(error.message))
+  if (exchangeKey) {
+    const existing = callbackExchangePromises.get(exchangeKey)
+    if (existing) {
+      return existing
     }
   }
 
-  // Strip sensitive OAuth / OTP parameters from the browser address bar
-  try {
-    const cleanUrl = new URL(window.location.href)
-    cleanUrl.searchParams.delete('code')
-    cleanUrl.searchParams.delete('token_hash')
-    cleanUrl.searchParams.delete('error')
-    cleanUrl.searchParams.delete('error_description')
-    cleanUrl.searchParams.delete('error_code')
-    if (cleanUrl.hash.includes('access_token') || cleanUrl.hash.includes('refresh_token')) {
-      cleanUrl.hash = ''
+  const runExchange = async (): Promise<{ type: string | null }> => {
+    const supabase = getSupabaseClient()
+
+    if (parsed.code) {
+      const { error } = await supabase.auth.exchangeCodeForSession(parsed.code)
+      if (error) {
+        throw new Error(mapAuthErrorMessage(error.message))
+      }
+    } else if (parsed.tokenHash && parsed.type) {
+      const { error } = await supabase.auth.verifyOtp({
+        token_hash: parsed.tokenHash,
+        type: parsed.type as EmailOtpType,
+      })
+      if (error) {
+        throw new Error(mapAuthErrorMessage(error.message))
+      }
+    } else if (parsed.accessToken && parsed.refreshToken) {
+      const { error } = await supabase.auth.setSession({
+        access_token: parsed.accessToken,
+        refresh_token: parsed.refreshToken,
+      })
+      if (error) {
+        throw new Error(mapAuthErrorMessage(error.message))
+      }
     }
-    window.history.replaceState(window.history.state, '', cleanUrl.toString())
-  } catch {
-    // Non-browser environment guard
+
+    // Strip sensitive OAuth / OTP parameters from the browser address bar
+    try {
+      const cleanUrl = new URL(window.location.href)
+      cleanUrl.searchParams.delete('code')
+      cleanUrl.searchParams.delete('token_hash')
+      cleanUrl.searchParams.delete('error')
+      cleanUrl.searchParams.delete('error_description')
+      cleanUrl.searchParams.delete('error_code')
+      if (cleanUrl.hash.includes('access_token') || cleanUrl.hash.includes('refresh_token')) {
+        cleanUrl.hash = ''
+      }
+      window.history.replaceState(window.history.state, '', cleanUrl.toString())
+    } catch {
+      // Non-browser environment guard
+    }
+
+    return { type: parsed.type }
   }
 
-  return { type: parsed.type }
+  if (!exchangeKey) {
+    return runExchange()
+  }
+
+  const promise = runExchange().catch((err) => {
+    callbackExchangePromises.delete(exchangeKey)
+    throw err
+  })
+  callbackExchangePromises.set(exchangeKey, promise)
+  return promise
 }
 
 export async function signOutAccount(): Promise<void> {

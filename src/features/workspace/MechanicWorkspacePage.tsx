@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import { Plus, Trash2 } from 'lucide-react'
 import {
   AlertTriangleIcon,
@@ -431,10 +431,20 @@ function MechanicDispatchConsole({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl border border-slate-800 bg-chassis p-6 text-white shadow-[var(--shadow-card)] sm:p-8">
+      <div className="rounded-3xl border border-border-subtle bg-surface p-6 text-chassis shadow-[var(--shadow-card)] sm:p-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <StatusBadge tone="dark">
+            <StatusBadge
+              tone={
+                isVerified
+                  ? isOnline
+                    ? 'ready'
+                    : 'neutral'
+                  : verificationStatus === 'rejected'
+                    ? 'emergency'
+                    : 'prototype'
+              }
+            >
               {isVerified
                 ? isOnline
                   ? 'Verified · On-Duty'
@@ -443,10 +453,10 @@ function MechanicDispatchConsole({
                   ? 'Application Rejected'
                   : 'Verification Pending'}
             </StatusBadge>
-            <h1 className="mt-3 font-display text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">
+            <h1 className="mt-3 font-display text-2xl font-extrabold tracking-[-0.03em] text-chassis sm:text-3xl">
               {profile?.mechanicProfile?.workshopName ?? 'Field Mechanic Unit'}
             </h1>
-            <p className="mt-2 max-w-[54ch] text-sm leading-6 text-slate-300">
+            <p className="mt-2 max-w-[54ch] text-sm leading-6 text-ink-muted">
               {isVerified
                 ? 'Manage active jobs, issue multi-line diagnostic quotes, and respond to open roadside requests.'
                 : 'Dispatch and On-Duty availability remain locked in PostgreSQL until approved by an Operations Administrator.'}
@@ -458,7 +468,7 @@ function MechanicDispatchConsole({
             loading={dutyBusy}
             onClick={() => void handleToggleDuty()}
             size="lg"
-            variant="secondary-dark"
+            variant={isOnline ? 'secondary' : 'primary'}
           >
             {!isVerified
               ? 'Duty Status Locked'
@@ -725,15 +735,19 @@ function MechanicVerificationProfileView({
 }) {
   const { profile, refreshProfile } = useAuth()
   const { pushToast } = useToast()
-  const [workshopName, setWorkshopName] = useState(
-    profile?.mechanicProfile?.workshopName ?? '',
+  const [workshopNameDraft, setWorkshopNameDraft] = useState<string | null>(null)
+  const [vehicleSpecsDraft, setVehicleSpecsDraft] = useState<string[] | null>(
+    null,
   )
-  const [vehicleSpecs, setVehicleSpecs] = useState<string[]>(
-    profile?.mechanicProfile?.vehicleSpecializations ?? [],
-  )
-  const [serviceCats, setServiceCats] = useState<string[]>(
-    profile?.mechanicProfile?.serviceCategories ?? [],
-  )
+  const [serviceCatsDraft, setServiceCatsDraft] = useState<string[] | null>(null)
+  const workshopName =
+    workshopNameDraft ?? profile?.mechanicProfile?.workshopName ?? ''
+  const vehicleSpecs =
+    vehicleSpecsDraft ??
+    profile?.mechanicProfile?.vehicleSpecializations ??
+    []
+  const serviceCats =
+    serviceCatsDraft ?? profile?.mechanicProfile?.serviceCategories ?? []
   const [saving, setSaving] = useState(false)
 
   function toggleValue(list: string[], id: string): string[] {
@@ -752,6 +766,9 @@ function MechanicVerificationProfileView({
         serviceCategories: serviceCats,
       })
       await refreshProfile()
+      setWorkshopNameDraft(null)
+      setVehicleSpecsDraft(null)
+      setServiceCatsDraft(null)
       pushToast({
         title: 'Capabilities saved',
         description: 'Workshop details updated in PostgreSQL.',
@@ -794,7 +811,7 @@ function MechanicVerificationProfileView({
         >
           <TextInput
             id="mech-workshop"
-            onChange={(e) => setWorkshopName(e.target.value)}
+            onChange={(e) => setWorkshopNameDraft(e.target.value)}
             value={workshopName}
           />
         </FormField>
@@ -817,7 +834,7 @@ function MechanicVerificationProfileView({
                       : 'border-border-subtle bg-porcelain text-chassis hover:border-border-strong',
                   ].join(' ')}
                   onClick={() =>
-                    setVehicleSpecs((prev) => toggleValue(prev, spec.id))
+                    setVehicleSpecsDraft(toggleValue(vehicleSpecs, spec.id))
                   }
                   type="button"
                 >
@@ -847,7 +864,7 @@ function MechanicVerificationProfileView({
                       : 'border-border-subtle bg-porcelain text-chassis hover:border-border-strong',
                   ].join(' ')}
                   onClick={() =>
-                    setServiceCats((prev) => toggleValue(prev, cat.id))
+                    setServiceCatsDraft(toggleValue(serviceCats, cat.id))
                   }
                   type="button"
                 >
@@ -1031,6 +1048,7 @@ export function MechanicWorkspacePage() {
           }
           path="history"
         />
+        <Route element={<Navigate replace to="/app/mechanic" />} path="*" />
       </Routes>
     </AppShell>
   )

@@ -59,9 +59,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const userRef = useRef<User | null>(null)
   const profileRef = useRef<UserProfile | null>(null)
+  const syncSeqRef = useRef(0)
 
   const applyAuthenticatedState = useCallback(
     (nextUser: User, nextProfile: UserProfile) => {
+      syncSeqRef.current += 1
       userRef.current = nextUser
       profileRef.current = nextProfile
       setUser(nextUser)
@@ -74,6 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const applySignedOutState = useCallback((expired = false) => {
+    syncSeqRef.current += 1
     userRef.current = null
     profileRef.current = null
     setUser(null)
@@ -95,14 +98,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return null
       }
 
+      const seq = ++syncSeqRef.current
       userRef.current = nextUser
       setUser(nextUser)
 
       try {
         const loadedProfile = await fetchUserProfile(nextUser.id, nextUser.email)
+        if (seq !== syncSeqRef.current) {
+          return profileRef.current
+        }
         applyAuthenticatedState(nextUser, loadedProfile)
         return loadedProfile
       } catch (err) {
+        if (seq !== syncSeqRef.current) {
+          return profileRef.current
+        }
         if (options?.preserveOnTransientError && profileRef.current) {
           setError(
             err instanceof Error
@@ -111,7 +121,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           )
           return profileRef.current
         }
+        userRef.current = null
         profileRef.current = null
+        setUser(null)
         setProfile(null)
         setError(
           err instanceof Error
@@ -183,6 +195,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         void syncUserSession(session?.user ?? null, {
           preserveOnTransientError: true,
         })
+        return
+      }
+
+      if (
+        event === 'SIGNED_IN' &&
+        session?.user &&
+        userRef.current?.id === session.user.id &&
+        profileRef.current
+      ) {
         return
       }
 

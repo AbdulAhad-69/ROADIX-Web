@@ -72,7 +72,12 @@ export function HomeFaqSection() {
           return (
             <div
               key={item.id}
-              className="rounded-2xl border border-border-subtle bg-surface shadow-2xs transition-colors hover:border-border-strong"
+              className={[
+                'rounded-2xl border bg-white transition-[border-color,box-shadow] duration-150',
+                isOpen
+                  ? 'border-border-strong shadow-[var(--shadow-card)]'
+                  : 'border-border-subtle shadow-2xs hover:border-border-strong',
+              ].join(' ')}
             >
               <button
                 aria-controls={panelId}
@@ -88,14 +93,14 @@ export function HomeFaqSection() {
                   aria-hidden="true"
                   className={[
                     'h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200',
-                    isOpen ? 'rotate-180 text-chassis' : '',
+                    isOpen ? 'rotate-180 text-crimson' : '',
                   ].join(' ')}
                 />
               </button>
 
               {isOpen && (
                 <div
-                  className="border-t border-border-subtle px-5 py-4 text-xs leading-6 text-ink-muted sm:text-sm"
+                  className="roadix-step-enter border-t border-border-subtle px-5 py-4 text-xs leading-6 text-ink-muted sm:text-sm"
                   id={panelId}
                 >
                   {item.answer}

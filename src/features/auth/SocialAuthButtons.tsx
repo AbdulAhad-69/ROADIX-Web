@@ -146,11 +146,18 @@ export function SocialAuthButtons({
         {PROVIDERS.map((item) => {
           const IconComponent = item.icon
           const isBusy = loadingProvider === item.id
+          const isDisabledInDashboard =
+            providerAvailability.loaded && !providerAvailability[item.id]
           return (
             <button
               key={item.id}
-              aria-label={`${mode === 'signin' ? 'Continue' : 'Sign up'} with ${item.label}`}
-              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border-strong bg-surface px-3.5 py-2.5 text-sm font-semibold text-chassis shadow-2xs transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[var(--ease-roadix)] hover:border-ink-subtle hover:bg-surface-subtle hover:shadow-xs active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60"
+              aria-label={`${mode === 'signin' ? 'Continue' : 'Sign up'} with ${item.label}${isDisabledInDashboard ? ' (Dashboard setup needed)' : ''}`}
+              className={[
+                'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-semibold shadow-2xs transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[var(--ease-roadix)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60',
+                isDisabledInDashboard
+                  ? 'border-border-subtle bg-porcelain/70 text-ink-muted hover:border-border-strong hover:bg-porcelain hover:text-chassis'
+                  : 'border-border-strong bg-white text-chassis hover:border-chassis/35 hover:bg-porcelain hover:shadow-xs',
+              ].join(' ')}
               disabled={loadingProvider !== null}
               onClick={() => void handleProviderClick(item.id, item.label)}
               type="button"
@@ -164,6 +171,11 @@ export function SocialAuthButtons({
                 <IconComponent />
               )}
               <span>{item.label}</span>
+              {isDisabledInDashboard && (
+                <span className="rounded-md border border-cat-battery-border bg-cat-battery-soft px-1.5 py-0.5 text-[10px] font-bold text-cat-battery-ink">
+                  Setup
+                </span>
+              )}
             </button>
           )
         })}

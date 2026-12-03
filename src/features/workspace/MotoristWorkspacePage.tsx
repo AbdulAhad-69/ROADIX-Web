@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Link, Route, Routes, useSearchParams } from 'react-router'
+import { Link, Navigate, Route, Routes, useSearchParams } from 'react-router'
 import { Plus, Star, Trash2, Wrench } from 'lucide-react'
 import {
   Button,
@@ -1185,8 +1185,10 @@ function MotoristProfileView() {
   const [searchParams] = useSearchParams()
   const applyMechanicParam = searchParams.get('apply') === 'mechanic'
 
-  const [fullName, setFullName] = useState(profile?.fullName ?? '')
-  const [phone, setPhone] = useState(profile?.phone ?? '')
+  const [fullNameDraft, setFullNameDraft] = useState<string | null>(null)
+  const [phoneDraft, setPhoneDraft] = useState<string | null>(null)
+  const fullName = fullNameDraft ?? profile?.fullName ?? ''
+  const phone = phoneDraft ?? profile?.phone ?? ''
   const [savingProfile, setSavingProfile] = useState(false)
 
   const [newPassword, setNewPassword] = useState('')
@@ -1194,9 +1196,9 @@ function MotoristProfileView() {
   const [savingPassword, setSavingPassword] = useState(false)
   const [passwordError, setPasswordError] = useState<string | null>(null)
 
-  const [workshopName, setWorkshopName] = useState(
-    profile?.mechanicProfile?.workshopName ?? '',
-  )
+  const [workshopNameDraft, setWorkshopNameDraft] = useState<string | null>(null)
+  const workshopName =
+    workshopNameDraft ?? profile?.mechanicProfile?.workshopName ?? ''
   const [applyingMechanic, setApplyingMechanic] = useState(false)
 
   async function handleSaveProfile(e: FormEvent<HTMLFormElement>) {
@@ -1218,6 +1220,8 @@ function MotoristProfileView() {
         phone: phone.trim() || null,
       })
       await refreshProfile()
+      setFullNameDraft(null)
+      setPhoneDraft(null)
       pushToast({ title: 'Profile updated', variant: 'success' })
     } catch (err) {
       pushToast({
@@ -1296,7 +1300,7 @@ function MotoristProfileView() {
           <FormField id="prof-name" label="Full name" requirement="required">
             <TextInput
               id="prof-name"
-              onChange={(e) => setFullName(e.target.value)}
+              onChange={(e) => setFullNameDraft(e.target.value)}
               value={fullName}
             />
           </FormField>
@@ -1304,7 +1308,7 @@ function MotoristProfileView() {
           <FormField id="prof-phone" label="Phone number" requirement="optional">
             <TextInput
               id="prof-phone"
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => setPhoneDraft(e.target.value)}
               placeholder="+880 17XX-XXXXXX"
               value={phone}
             />
@@ -1437,7 +1441,7 @@ function MotoristProfileView() {
               >
                 <TextInput
                   id="apply-workshop"
-                  onChange={(e) => setWorkshopName(e.target.value)}
+                  onChange={(e) => setWorkshopNameDraft(e.target.value)}
                   placeholder="e.g. Banani Mobile Rescue Unit"
                   value={workshopName}
                 />
@@ -1569,6 +1573,7 @@ export function MotoristWorkspacePage() {
           path="requests"
         />
         <Route element={<MotoristProfileView />} path="profile" />
+        <Route element={<Navigate replace to="/app/motorist" />} path="*" />
       </Routes>
     </AppShell>
   )

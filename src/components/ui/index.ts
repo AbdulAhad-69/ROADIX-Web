@@ -1,5 +1,4 @@
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button.tsx'
-export { CategoryBadge, CategoryIconTile, type CategoryBadgeProps } from './CategoryBadge.tsx'
 export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog.tsx'
 export {
   FormField,
@@ -43,8 +42,7 @@ export {
   VehicleTypeIcon,
   WrenchIcon,
 } from './Icons.tsx'
-export { SectionHeader, type SectionHeaderProps } from './SectionHeader.tsx'
-export { SelectionCard, type SelectionCardProps } from './SelectionCard.tsx'
+export { Reveal } from './Reveal.tsx'
 export { SiteFooter } from './SiteFooter.tsx'
 export { SiteHeader } from './SiteHeader.tsx'
 export { SkeletonBlock, WorkspaceSkeletonRows } from './Skeleton.tsx'

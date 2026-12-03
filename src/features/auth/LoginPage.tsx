@@ -77,6 +77,14 @@ export function LoginPage() {
     formError && formError.toLowerCase().includes('not confirmed'),
   )
 
+  function validateSingleField(field: SignInField) {
+    const errors = validateSignInInput({ email, password })
+    setFieldErrors((prev) => ({
+      ...prev,
+      [field]: errors[field],
+    }))
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setFormError(null)
@@ -222,6 +230,11 @@ export function LoginPage() {
               hasError={Boolean(fieldErrors.email)}
               id={emailId}
               name="email"
+              onBlur={() => {
+                if (email.trim().length > 0) {
+                  validateSingleField('email')
+                }
+              }}
               onChange={(e) => {
                 setEmail(e.target.value)
                 if (fieldErrors.email) {

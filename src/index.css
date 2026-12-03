@@ -73,6 +73,9 @@
   --shadow-cta:
     0 1px 2px rgba(153, 27, 27, 0.24),
     0 10px 22px -8px rgba(220, 38, 38, 0.36);
+  --shadow-elevated:
+    0 4px 14px rgba(15, 23, 42, 0.05),
+    0 28px 60px -24px rgba(15, 23, 42, 0.14);
 
   /* Motion Timing */
   --ease-roadix: cubic-bezier(0.23, 1, 0.32, 1);
@@ -134,7 +137,69 @@ a {
   outline-offset: 3px;
 }
 
-/* Architectural subtle coordinate grid for operational dark hero/panels */
+/* Subtle architectural grid and light studio atmosphere */
+.roadix-light-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.roadix-light-mesh {
+  background:
+    radial-gradient(60% 55% at 84% 14%, rgba(37, 99, 235, 0.065), transparent 68%),
+    radial-gradient(48% 45% at 14% 20%, rgba(220, 38, 38, 0.06), transparent 70%),
+    radial-gradient(45% 40% at 52% 85%, rgba(5, 150, 105, 0.04), transparent 72%);
+}
+
+.roadix-accent-gradient {
+  background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.roadix-card-interactive {
+  transition:
+    border-color 200ms var(--ease-roadix),
+    box-shadow 220ms var(--ease-roadix),
+    transform 200ms var(--ease-roadix);
+}
+
+.roadix-card-interactive:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+.roadix-bento-card {
+  transition:
+    border-color 180ms var(--ease-roadix),
+    box-shadow 200ms var(--ease-roadix),
+    transform 180ms var(--ease-roadix);
+}
+
+.roadix-bento-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+/* Scroll reveal utility */
+.roadix-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 520ms var(--ease-roadix),
+    transform 520ms var(--ease-roadix);
+}
+
+.roadix-reveal.roadix-reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Architectural subtle coordinate grid for operational panels (kept for compatibility) */
 .roadix-ops-grid {
   background-image:
     linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
@@ -153,18 +218,6 @@ a {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-
-.roadix-bento-card {
-  transition:
-    border-color 180ms var(--ease-roadix),
-    box-shadow 200ms var(--ease-roadix),
-    transform 180ms var(--ease-roadix);
-}
-
-.roadix-bento-card:hover {
-  border-color: var(--color-border-strong);
-  box-shadow: var(--shadow-card-hover);
 }
 
 /* Subtle bespoke browser scrollbar */
@@ -269,8 +322,12 @@ a {
   .roadix-drawer-enter,
   .roadix-toast-enter,
   .roadix-skeleton,
-  .roadix-float-slow {
+  .roadix-float-slow,
+  .roadix-reveal {
     animation: none;
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 
   *,

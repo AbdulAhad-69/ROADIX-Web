@@ -309,6 +309,95 @@ export function sanitizeRedirectPath(raw: string | null): string | null {
   return trimmed
 }
 
+export function isDuplicateSignUpUser(
+  user: { identities?: unknown[] | null } | null | undefined,
+): boolean {
+  return Boolean(
+    user && Array.isArray(user.identities) && user.identities.length === 0,
+  )
+}
+
+export function mapAuthErrorMessage(rawMessage: string): string {
+  const lower = rawMessage.toLowerCase()
+  if (
+    lower.includes('email rate limit') ||
+    lower.includes('over_email_send_rate_limit')
+  ) {
+    return 'Email confirmation rate limit reached on Supabase built-in SMTP (2 emails/hour). Disable "Confirm email" in Supabase Auth Providers for testing or connect custom SMTP.'
+  }
+  if (
+    lower.includes('over_request_rate_limit') ||
+    lower.includes('too many requests') ||
+    lower.includes('429')
+  ) {
+    return 'Too many authentication attempts right now. Wait a moment and try again.'
+  }
+  if (
+    lower.includes('email_address_invalid') ||
+    (lower.includes('email address') && lower.includes('invalid'))
+  ) {
+    return 'Supabase rejected this email address format or domain. Use a standard, valid email address.'
+  }
+  if (
+    lower.includes('weak_password') ||
+    lower.includes('password should be at least')
+  ) {
+    return 'Password does not meet security requirements. Use at least 8 characters with letters and numbers.'
+  }
+  if (
+    lower.includes('signup_disabled') ||
+    lower.includes('signups not allowed')
+  ) {
+    return 'New account registrations are currently disabled in the ROADIX-Web Supabase Auth settings.'
+  }
+  if (lower.includes('otp_expired') || lower.includes('token has expired')) {
+    return 'This verification or recovery link has expired. Request a new link and try again.'
+  }
+  if (lower.includes('user_banned')) {
+    return 'This account is currently suspended. Contact ROADIX operations support.'
+  }
+  if (lower.includes('invalid_grant')) {
+    return 'This authorization code is invalid or already used. Please try signing in again.'
+  }
+  if (lower.includes('email not confirmed')) {
+    return 'Your email address is not confirmed yet. Check your inbox or click "Resend confirmation email" below.'
+  }
+  if (lower.includes('invalid login credentials')) {
+    return 'Email or password is incorrect. Check your credentials or use "Forgot password?" to reset.'
+  }
+  if (lower.includes('user already registered')) {
+    return 'An account with this email already exists. Sign in or reset your password instead.'
+  }
+  if (
+    lower.includes('provider is not enabled') ||
+    lower.includes('unsupported provider')
+  ) {
+    return 'This OAuth provider is currently disabled in the ROADIX-Web Supabase Dashboard.'
+  }
+  if (lower.includes('access_denied')) {
+    return 'Authorization was cancelled at the identity provider before signing in.'
+  }
+  if (lower.includes('identity_already_exists')) {
+    return 'This social account is already linked to another ROADIX user.'
+  }
+  if (
+    lower.includes('same_password') ||
+    lower.includes('different from the old password')
+  ) {
+    return 'Choose a new password that differs from your current password.'
+  }
+  if (
+    lower.includes('session_not_found') ||
+    lower.includes('refresh_token_not_found')
+  ) {
+    return 'Your session has expired. Please sign in again.'
+  }
+  if (lower.includes('failed to fetch') || lower.includes('network')) {
+    return 'Network error reaching authentication server. Check your connection and retry.'
+  }
+  return rawMessage
+}
+
 export function getRoleDisplayLabel(
   profile: Pick<UserProfile, 'role' | 'requestedRole' | 'mechanicProfile'>,
 ): string {

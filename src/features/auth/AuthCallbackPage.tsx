@@ -116,8 +116,8 @@ export function AuthCallbackPage() {
   ])
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-porcelain px-4 text-chassis">
-      <div className="w-full max-w-md rounded-3xl border border-border-subtle bg-surface p-8 shadow-[var(--shadow-card)]">
+    <div className="roadix-light-grid flex min-h-screen flex-col items-center justify-center bg-porcelain px-4 text-chassis">
+      <div className="roadix-step-enter w-full max-w-md rounded-3xl border border-border-subtle bg-white p-8 shadow-[var(--shadow-card)]">
         {callbackError ? (
           <div className="space-y-4">
             <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-crimson-border bg-crimson-soft text-crimson">

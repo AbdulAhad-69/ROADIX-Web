@@ -7,7 +7,9 @@ import {
   canMechanicOperateDispatch,
   getDefaultRouteForRole,
   getPasswordStrength,
+  isDuplicateSignUpUser,
   isSupportedOAuthProvider,
+  mapAuthErrorMessage,
   parseOAuthCallbackParams,
   sanitizeRedirectPath,
   validateForgotPasswordInput,
@@ -215,5 +217,28 @@ describe('Phase A authentication validation and role authorization', () => {
       true,
     )
     assert.equal(canAccessRedirectTarget(motoristProfile, '/app/admin'), false)
+  })
+
+  it('detects duplicate obfuscated signups and maps Supabase auth errors cleanly', () => {
+    assert.equal(isDuplicateSignUpUser(null), false)
+    assert.equal(isDuplicateSignUpUser({ identities: [] }), true)
+    assert.equal(isDuplicateSignUpUser({ identities: [{ id: '1' }] }), false)
+
+    assert.match(
+      mapAuthErrorMessage('429: email rate limit exceeded'),
+      /rate limit/i,
+    )
+    assert.match(
+      mapAuthErrorMessage('Email address "foo@roadix-verify.dev" is invalid'),
+      /valid email address/i,
+    )
+    assert.match(
+      mapAuthErrorMessage('User already registered'),
+      /already exists/i,
+    )
+    assert.match(
+      mapAuthErrorMessage('Invalid login credentials'),
+      /incorrect/i,
+    )
   })
 })

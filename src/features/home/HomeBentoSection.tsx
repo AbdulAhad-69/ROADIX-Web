@@ -79,7 +79,7 @@ export function HomeBentoSection({
         </div>
 
         <Link
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border-strong bg-surface px-4 py-2 text-xs font-semibold text-chassis no-underline transition-colors hover:bg-surface-subtle"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border-strong bg-white px-4 py-2 text-xs font-semibold text-chassis no-underline shadow-2xs transition-colors hover:bg-porcelain"
           to="/app"
         >
           <span>Open console</span>
@@ -89,7 +89,7 @@ export function HomeBentoSection({
 
       <div className="mt-9 grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Bento 1: 6-Category Triage */}
-        <div className="roadix-bento-card flex flex-col justify-between rounded-3xl border border-border-subtle bg-surface p-6 shadow-[var(--shadow-card)] sm:p-8 lg:col-span-7">
+        <div className="roadix-bento-card flex flex-col justify-between rounded-3xl border border-border-subtle bg-white p-6 shadow-[var(--shadow-card)] sm:p-8 lg:col-span-7">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-porcelain px-3 py-1 text-[11px] font-semibold text-chassis-soft">
@@ -116,7 +116,7 @@ export function HomeBentoSection({
                 return (
                   <Link
                     key={cat.id}
-                    className="group flex items-start gap-3 rounded-2xl border border-border-subtle bg-porcelain p-3.5 no-underline transition-[border-color,background-color,transform] duration-150 hover:border-border-strong hover:bg-surface active:scale-[0.99]"
+                    className="group flex items-start gap-3 rounded-2xl border border-border-subtle bg-porcelain/75 p-3.5 no-underline transition-[border-color,background-color,box-shadow,transform] duration-150 hover:border-border-strong hover:bg-white hover:shadow-xs active:scale-[0.99]"
                     to={resolveCategoryHref(cat.id)}
                   >
                     <span
@@ -144,7 +144,7 @@ export function HomeBentoSection({
         </div>
 
         {/* Bento 2: Itemized Quote Gate */}
-        <div className="roadix-bento-card flex flex-col justify-between overflow-hidden rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)] lg:col-span-5">
+        <div className="roadix-bento-card flex flex-col justify-between overflow-hidden rounded-3xl border border-border-subtle bg-white shadow-[var(--shadow-card)] lg:col-span-5">
           <div className="p-6 sm:p-8">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-cat-fuel-border bg-cat-fuel-soft px-3 py-1 text-[11px] font-semibold text-cat-fuel-ink">
               <Lock className="h-3.5 w-3.5" />
@@ -164,7 +164,7 @@ export function HomeBentoSection({
           <div className="relative border-t border-border-subtle bg-porcelain">
             <img
               alt="Precision diagnostic tools and verification seal illustrating transparent quote approval"
-              className="block h-52 w-full object-cover object-center"
+              className="block h-56 w-full object-cover object-center"
               height="840"
               loading="lazy"
               src={quotePrecisionArtwork}
@@ -173,42 +173,42 @@ export function HomeBentoSection({
           </div>
         </div>
 
-        {/* Bento 3: Identity & RLS Security */}
-        <div className="roadix-bento-card flex flex-col justify-between rounded-3xl border border-slate-800 bg-chassis p-6 text-white shadow-[var(--shadow-card)] sm:p-8 lg:col-span-5">
+        {/* Bento 3: Light Identity & RLS Security Card */}
+        <div className="roadix-bento-card flex flex-col justify-between rounded-3xl border border-border-subtle bg-gradient-to-br from-white via-cat-tire-soft/40 to-cat-fuel-soft/35 p-6 text-chassis shadow-[var(--shadow-card)] sm:p-8 lg:col-span-5">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-chassis-soft px-3 py-1 text-[11px] font-semibold text-slate-200">
-              <KeyRound className="h-3.5 w-3.5 text-[#60A5FA]" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-cat-tire-border bg-white px-3 py-1 text-[11px] font-semibold text-cat-tire-ink shadow-2xs">
+              <KeyRound className="h-3.5 w-3.5" />
               <span>PKCE OAuth &amp; Row Level Security</span>
             </span>
 
-            <h3 className="mt-4 font-display text-xl font-extrabold tracking-[-0.02em] text-white">
+            <h3 className="mt-4 font-display text-xl font-extrabold tracking-[-0.02em] text-chassis">
               Multi-provider sign-in with database-enforced isolation
             </h3>
-            <p className="mt-2 text-xs leading-5 text-slate-300 sm:text-sm">
+            <p className="mt-2 text-xs leading-5 text-ink-muted sm:text-sm">
               Authenticate via Google, GitHub, Facebook, or Email/Password.
               Database triggers guarantee clients can never self-assign admin or
               verified mechanic privileges.
             </p>
           </div>
 
-          <ul className="mt-6 space-y-2.5 border-t border-slate-800 pt-5 text-xs text-slate-200">
-            <li className="flex items-start gap-2">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#34D399]" />
+          <ul className="mt-6 space-y-2.5 border-t border-border-subtle pt-5 text-xs font-medium text-chassis-soft">
+            <li className="flex items-start gap-2.5">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-cat-fuel" />
               <span>Force-enabled PostgreSQL RLS on every application table</span>
             </li>
-            <li className="flex items-start gap-2">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#34D399]" />
+            <li className="flex items-start gap-2.5">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-cat-fuel" />
               <span>OAuth account metadata sync and profile self-healing</span>
             </li>
-            <li className="flex items-start gap-2">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#34D399]" />
+            <li className="flex items-start gap-2.5">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-cat-fuel" />
               <span>Immutable admin audit trail on role &amp; dispatch overrides</span>
             </li>
           </ul>
         </div>
 
         {/* Bento 4: Vehicle Classes & Cutaway Inspection */}
-        <div className="roadix-bento-card grid grid-cols-1 overflow-hidden rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)] sm:grid-cols-12 lg:col-span-7">
+        <div className="roadix-bento-card grid grid-cols-1 overflow-hidden rounded-3xl border border-border-subtle bg-white shadow-[var(--shadow-card)] sm:grid-cols-12 lg:col-span-7">
           <div className="flex flex-col justify-between p-6 sm:col-span-6 sm:p-8">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-cat-tire-border bg-cat-tire-soft px-3 py-1 text-[11px] font-semibold text-cat-tire-ink">
@@ -225,7 +225,7 @@ export function HomeBentoSection({
               </p>
             </div>
 
-            <ul className="mt-5 space-y-2 border-t border-border-subtle pt-4">
+            <ul className="mt-5 space-y-2.5 border-t border-border-subtle pt-4">
               {VEHICLE_TYPES.map((vt) => (
                 <li key={vt.id} className="text-xs">
                   <span className="font-display font-bold text-chassis">

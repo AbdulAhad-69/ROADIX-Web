@@ -199,7 +199,7 @@ export function AppShell({
       <aside
         aria-label={`${workspaceTitle} navigation`}
         className={[
-          'fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-chassis text-white transition-transform duration-200 ease-[var(--ease-drawer)] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col justify-between border-r border-border-subtle bg-surface text-chassis transition-transform duration-200 ease-[var(--ease-drawer)] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         ].join(' ')}
         id="workspace-sidebar"
@@ -207,7 +207,7 @@ export function AppShell({
         <div>
           <div className={`h-1 w-full ${accentBarClass}`} />
 
-          <div className="flex h-16 items-center justify-between border-b border-slate-800 px-5">
+          <div className="flex h-16 items-center justify-between border-b border-border-subtle px-5">
             <Link
               className="flex min-h-11 items-center gap-2.5 rounded-xl no-underline"
               to="/"
@@ -220,10 +220,10 @@ export function AppShell({
                 width="32"
               />
               <div>
-                <span className="block font-display text-sm font-extrabold tracking-[-0.02em] text-white">
+                <span className="block font-display text-sm font-extrabold tracking-[-0.02em] text-chassis">
                   ROADIX
                 </span>
-                <span className="block text-[11px] font-medium text-slate-400">
+                <span className="block text-[11px] font-medium text-ink-subtle">
                   {workspaceTitle}
                 </span>
               </div>
@@ -231,7 +231,7 @@ export function AppShell({
 
             <button
               aria-label="Close navigation menu"
-              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-slate-300 hover:bg-white/10 lg:hidden"
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-ink-muted hover:bg-porcelain hover:text-chassis lg:hidden"
               onClick={() => setSidebarOpen(false)}
               type="button"
             >
@@ -247,8 +247,8 @@ export function AppShell({
                   [
                     'flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold no-underline transition-[background-color,color] duration-150',
                     isActive
-                      ? 'bg-white/12 text-white ring-1 ring-white/15'
-                      : 'text-slate-300 hover:bg-white/6 hover:text-white',
+                      ? 'bg-porcelain text-chassis ring-1 ring-border-strong shadow-2xs'
+                      : 'text-ink-muted hover:bg-porcelain/70 hover:text-chassis',
                   ].join(' ')
                 }
                 end={item.end}
@@ -262,19 +262,19 @@ export function AppShell({
           </nav>
         </div>
 
-        <div className="border-t border-slate-800 p-3.5">
+        <div className="border-t border-border-subtle p-3.5">
           {profile && (
-            <div className="mb-3 flex items-center gap-3 rounded-2xl border border-slate-800 bg-chassis-soft px-3 py-2.5">
+            <div className="mb-3 flex items-center gap-3 rounded-2xl border border-border-subtle bg-porcelain px-3 py-2.5">
               <UserAvatar
                 avatarUrl={profile.avatarUrl}
                 fullName={profile.fullName}
                 size="sm"
               />
               <div className="min-w-0 flex-1">
-                <p className="truncate font-display text-xs font-bold text-white">
+                <p className="truncate font-display text-xs font-bold text-chassis">
                   {profile.fullName}
                 </p>
-                <p className="truncate text-[11px] text-slate-400">
+                <p className="truncate text-[11px] text-ink-subtle">
                   {profile.email ?? roleLabel}
                 </p>
               </div>
@@ -283,7 +283,7 @@ export function AppShell({
 
           <div className="flex items-center gap-2">
             <Link
-              className="flex min-h-10 flex-1 items-center gap-1.5 rounded-xl border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-200 no-underline hover:bg-white/10"
+              className="flex min-h-10 flex-1 items-center gap-1.5 rounded-xl border border-border-strong bg-white px-3 py-2 text-xs font-semibold text-chassis no-underline hover:bg-porcelain"
               to="/"
             >
               <ArrowLeftIcon className="h-3.5 w-3.5 shrink-0" />
@@ -291,7 +291,7 @@ export function AppShell({
             </Link>
 
             <button
-              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700 bg-chassis-soft px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 disabled:opacity-60"
+              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-border-strong bg-porcelain px-3 py-2 text-xs font-semibold text-chassis hover:bg-surface-subtle disabled:opacity-60"
               disabled={signingOut}
               onClick={() => void handleSignOut()}
               type="button"

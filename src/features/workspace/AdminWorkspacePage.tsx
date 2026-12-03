@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, Route, Routes } from 'react-router'
+import { Link, Navigate, Route, Routes } from 'react-router'
 import {
   ActivityIcon,
   BadgeCheckIcon,
@@ -865,6 +865,7 @@ export function AdminWorkspacePage() {
           element={<AdminAuditView loading={loading} logs={auditLogs} />}
           path="audit"
         />
+        <Route element={<Navigate replace to="/app/admin" />} path="*" />
       </Routes>
     </AppShell>
   )
