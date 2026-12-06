@@ -1,0 +1,13 @@
+# ROADIX Web — Progress Tracker
+
+- [x] **Step 1 — NeonDB Reset & Bare Foundation:** Reset NeonDB `public` & `drizzle` schemas, scaffolded Next.js 16 + strict TypeScript + Tailwind CSS v4 + shadcn/ui config + 60-30-10 White/Dark Blue/Red tokens + Neon ACID Pool + `/api/v1/health` + Vitest tests.
+- [x] **Step 2 — Relational Database Schema, Migration & Seed:** Built 7 modular Drizzle schema files covering 16 normalized PostgreSQL tables (authenticated-only SOS, Cloudinary `request_photos` & workshop/avatar columns, `settlements` with future SSLCommerz/AamarPay + COD hooks, `reviews`), generated & applied `0000_whole_red_ghost.sql` to live NeonDB, and verified idempotent seeding of all 6 service categories.
+- [ ] **Step 3 — Authentication, Role Guards & Shared Shell**
+- [ ] **Step 4 — Cloudinary Server-Signed Uploads**
+- [ ] **Step 5 (Page 1) — Landing & Service Entry Page (`/`)**
+- [ ] **Step 6 (Page 2) — Auth Pages (`/login`, `/register`, `/forgot-password`, `/reset-password`)**
+- [ ] **Step 7 (Page 3) — Emergency SOS Intake & Live Tracker (`/sos`, `/requests/[id]`)**
+- [ ] **Step 8 (Page 4) — Motorist Dashboard (`/motorist`)**
+- [ ] **Step 9 (Page 5) — Mechanic Dashboard (`/mechanic`)**
+- [ ] **Step 10 (Page 6) — Admin Operations Console (`/admin`)**
+- [ ] **Step 11 — Final QA, Security Audit & Walkthrough**
