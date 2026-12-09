@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/inter";
-import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,7 +12,7 @@ export const metadata: Metadata = {
     template: "%s | ROADIX",
   },
   description:
-    "Emergency-first roadside assistance and verified mechanic dispatch web platform for Bangladesh.",
+    "Emergency-first roadside assistance and verified mechanic dispatch platform for Bangladesh.",
   icons: {
     icon: "/favicon.svg",
   },
@@ -22,7 +25,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-background text-foreground antialiased">
+      <body className="min-h-screen bg-white text-roadix-navy-deep antialiased">
         {children}
       </body>
     </html>

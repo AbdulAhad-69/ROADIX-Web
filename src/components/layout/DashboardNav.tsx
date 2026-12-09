@@ -46,16 +46,14 @@ export function DashboardNav({ user }: DashboardNavProps) {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-5">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white p-1">
-              <Image
-                src="/images/roadix-mark.png"
-                alt="ROADIX"
-                width={24}
-                height={24}
-                className="h-6 w-6 object-contain"
-              />
-            </div>
-            <span className="font-display text-base font-extrabold tracking-tight text-white">
+            <Image
+              src="/images/roadix-mark.png"
+              alt="ROADIX"
+              width={512}
+              height={512}
+              className="h-8 w-8 object-contain"
+            />
+            <span className="font-display text-base font-semibold tracking-tight text-white">
               ROADIX
             </span>
           </Link>
@@ -67,7 +65,7 @@ export function DashboardNav({ user }: DashboardNavProps) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
+                  className={`px-3 py-1.5 font-mono text-xs font-medium tracking-[0.08em] uppercase transition ${
                     active
                       ? "bg-white text-roadix-navy"
                       : "text-blue-100 hover:bg-white/10 hover:text-white"
@@ -97,7 +95,7 @@ export function DashboardNav({ user }: DashboardNavProps) {
           <button
             type="button"
             onClick={() => void handleSignOut()}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/20 px-3 text-xs font-semibold text-white transition hover:bg-white/10"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 border border-white/20 px-3 font-mono text-xs font-medium text-white uppercase transition hover:bg-white/10"
           >
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Sign Out</span>

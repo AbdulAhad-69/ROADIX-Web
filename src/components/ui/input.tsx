@@ -9,10 +9,10 @@ interface FieldProps {
 }
 
 const controlBase =
-  "w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-roadix-navy-deep placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-roadix-navy/20 focus:border-roadix-navy disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full border bg-white px-3.5 py-2.5 text-sm text-roadix-navy-deep placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-roadix-navy/20 focus:border-roadix-navy disabled:cursor-not-allowed disabled:opacity-60";
 
 function borderFor(error?: string) {
-  return error ? "border-roadix-red" : "border-input hover:border-roadix-navy/40";
+  return error ? "border-roadix-red" : "border-input hover:border-roadix-navy/60";
 }
 
 export function Input({
@@ -25,7 +25,10 @@ export function Input({
 }: FieldProps & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-semibold text-roadix-navy">
+      <label
+        htmlFor={id}
+        className="block font-tech text-xs font-medium tracking-[0.09em] text-roadix-navy uppercase"
+      >
         {label}
       </label>
       <input
@@ -57,7 +60,10 @@ export function Select({
 }: FieldProps & React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-semibold text-roadix-navy">
+      <label
+        htmlFor={id}
+        className="block font-tech text-xs font-medium tracking-[0.09em] text-roadix-navy uppercase"
+      >
         {label}
       </label>
       <select
@@ -90,7 +96,10 @@ export function Textarea({
 }: FieldProps & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-semibold text-roadix-navy">
+      <label
+        htmlFor={id}
+        className="block font-tech text-xs font-medium tracking-[0.09em] text-roadix-navy uppercase"
+      >
         {label}
       </label>
       <textarea

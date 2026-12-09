@@ -1,47 +1,50 @@
 @import "tailwindcss";
 
 /*
- * ROADIX Web — 60-30-10 Light Theme Design Tokens
- * 60% White & Light Neutral Canvas (#FFFFFF / #F8FAFC / #F1F5F9)
- * 30% Dark Blue Structural Identity (#0B192C / #0F2447 / #163361)
- * 10% ROADIX Red Emergency & Brand Accent (#DC2626 / #B91C1C)
+ * ROADIX Web — Architectural 60-30-10 Light Theme Design System
+ * 60% Pure White & Crisp Neutral Canvas (#FFFFFF / #F8FAFC)
+ * 30% Authoritative Dark Blue (#0F2447 / #0B192C / #163361)
+ * 10% ROADIX Signal Red (#DC2626 / #B91C1C)
  */
 :root {
-  --background: #f8fafc;
+  --background: #ffffff;
+  --surface-subtle: #f8fafc;
   --foreground: #0b192c;
   --card: #ffffff;
   --card-foreground: #0b192c;
   --popover: #ffffff;
   --popover-foreground: #0b192c;
 
-  /* 30% Dark Blue (Primary structural color) */
+  /* 30% Dark Blue */
   --primary: #0f2447;
   --primary-foreground: #ffffff;
   --secondary: #e6edf7;
   --secondary-foreground: #0f2447;
 
-  /* 60% Neutral surfaces & borders */
+  /* Hairlines & Neutral ink */
   --muted: #f1f5f9;
   --muted-foreground: #475569;
   --accent: #e6edf7;
   --accent-foreground: #0f2447;
-  --border: #e2e8f0;
-  --input: #cbd5e1;
+  --border: #d5dfec;
+  --input: #b6c4d8;
   --ring: #0f2447;
 
-  /* 10% ROADIX Red (Emergency CTA & alerts) */
+  /* 10% ROADIX Red */
   --brand-red: #dc2626;
   --brand-red-hover: #b91c1c;
   --brand-red-soft: #fef2f2;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
 
-  --radius: 0.75rem;
+  --radius: 0px;
 }
 
 @theme inline {
+  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-tech: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -63,9 +66,10 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
 
-  /* Explicit ROADIX brand aliases */
+  /* Explicit ROADIX brand tokens */
   --color-roadix-navy: #0f2447;
   --color-roadix-navy-deep: #0b192c;
+  --color-roadix-navy-mid: #163361;
   --color-roadix-navy-soft: #e6edf7;
   --color-roadix-red: #dc2626;
   --color-roadix-red-dark: #b91c1c;
@@ -73,6 +77,10 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   * {
     border-color: var(--border);
   }
@@ -89,5 +97,80 @@
   h3,
   h4 {
     font-family: var(--font-display);
+  }
+}
+
+/* Signature 45-degree chamfered geometry */
+.chamfer-sm {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 9px) 0,
+    100% 9px,
+    100% 100%,
+    9px 100%,
+    0 calc(100% - 9px)
+  );
+}
+
+.chamfer-md {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 16px) 0,
+    100% 16px,
+    100% 100%,
+    16px 100%,
+    0 calc(100% - 16px)
+  );
+}
+
+/* Crisp technical blueprint grid background */
+.bg-blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 36, 71, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 36, 71, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Kinetic glitch chromatic micro-flash during active scramble */
+@keyframes glitch-chromatic {
+  0% {
+    text-shadow:
+      1px 0 rgba(220, 38, 38, 0.7),
+      -1px 0 rgba(15, 36, 71, 0.45);
+  }
+  50% {
+    text-shadow:
+      -1px 0 rgba(220, 38, 38, 0.75),
+      1px 0 rgba(15, 36, 71, 0.5);
+  }
+  100% {
+    text-shadow: none;
+  }
+}
+
+.glitch-flash {
+  animation: glitch-chromatic 140ms steps(2, end);
+}
+
+@keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-reticle {
+  animation: slow-spin 18s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-reticle,
+  .glitch-flash {
+    animation: none;
   }
 }
