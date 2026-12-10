@@ -6,6 +6,21 @@ import { getDb } from "@/server/db";
 import { accounts, sessions, users, verifications } from "@/server/db/schema";
 import { sanitizeRequestedRole } from "./roles";
 
+function buildTrustedOrigins(baseURL: string, publicAppUrl: string): string[] {
+  const origins = new Set<string>([baseURL, publicAppUrl]);
+  try {
+    const parsed = new URL(baseURL);
+    if (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") {
+      const portPart = parsed.port ? `:${parsed.port}` : "";
+      origins.add(`${parsed.protocol}//localhost${portPart}`);
+      origins.add(`${parsed.protocol}//127.0.0.1${portPart}`);
+    }
+  } catch {
+    // Ignore invalid URL; Zod already validates baseURL.
+  }
+  return Array.from(origins);
+}
+
 function createAuth() {
   const serverEnv = getServerEnv();
   const publicEnv = getPublicEnv();
@@ -17,6 +32,7 @@ function createAuth() {
 
   return betterAuth({
     baseURL,
+    trustedOrigins: buildTrustedOrigins(baseURL, publicEnv.NEXT_PUBLIC_APP_URL),
     basePath: "/api/v1/auth",
     secret: requireEnvVar("BETTER_AUTH_SECRET"),
     database: drizzleAdapter(getDb(), {

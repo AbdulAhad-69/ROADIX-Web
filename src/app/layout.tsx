@@ -25,7 +25,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-white text-roadix-navy-deep antialiased">
+      <body
+        suppressHydrationWarning
+        className="min-h-screen bg-white text-roadix-navy-deep antialiased"
+      >
         {children}
       </body>
     </html>
