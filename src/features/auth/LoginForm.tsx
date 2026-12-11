@@ -60,8 +60,11 @@ export function LoginForm({
         throw new Error(res.error.message ?? "Invalid email or password.");
       }
 
-      // shortcut: route to / until Step 7/8 implements /sos and role dashboards; upgrade target to safe nextPath once those routes exist.
-      const destination = nextPath === "/" ? "/" : "/";
+      // shortcut: route /motorist, /mechanic, /admin targets to / until Steps 8-10 build those dashboards.
+      const destination =
+        nextPath.startsWith("/sos") || nextPath.startsWith("/requests/")
+          ? nextPath
+          : "/";
       router.push(destination);
       router.refresh();
     } catch (err) {
@@ -75,9 +78,13 @@ export function LoginForm({
     setError(null);
     setGoogleLoading(true);
     try {
+      const callbackURL =
+        nextPath.startsWith("/sos") || nextPath.startsWith("/requests/")
+          ? nextPath
+          : "/";
       const res = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/",
+        callbackURL,
       });
       if (res.error) {
         throw new Error(res.error.message ?? "Google sign-in failed.");

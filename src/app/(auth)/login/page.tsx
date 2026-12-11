@@ -20,8 +20,12 @@ export default async function LoginPage({
     try {
       const session = await getSession();
       if (session) {
-        // shortcut: redirect signed-in users to / until Steps 7-10 build /sos and role dashboards.
-        redirect("/");
+        // shortcut: route /motorist, /mechanic, /admin targets to / until Steps 8-10 build those dashboards.
+        const destination =
+          nextPath.startsWith("/sos") || nextPath.startsWith("/requests/")
+            ? nextPath
+            : "/";
+        redirect(destination);
       }
     } catch {
       // Allow rendering login form cleanly if session lookup fails.

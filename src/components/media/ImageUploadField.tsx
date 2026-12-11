@@ -121,10 +121,13 @@ export function ImageUploadField({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="block text-sm font-semibold text-roadix-navy">
+        <label
+          htmlFor={id}
+          className="block font-tech text-xs font-medium tracking-[0.09em] text-roadix-navy uppercase"
+        >
           {label}
         </label>
-        <span className="text-xs font-medium text-muted-foreground">
+        <span className="font-mono text-xs font-medium text-muted-foreground">
           {value.length} / {maxFiles}
         </span>
       </div>
@@ -134,7 +137,7 @@ export function ImageUploadField({
           {value.map((img) => (
             <div
               key={img.publicId}
-              className="relative aspect-4/3 overflow-hidden rounded-xl border border-border bg-muted"
+              className="relative aspect-4/3 overflow-hidden border border-roadix-navy/20 bg-muted"
             >
               <Image
                 src={img.secureUrl}
@@ -147,7 +150,7 @@ export function ImageUploadField({
                 type="button"
                 aria-label="Remove uploaded image"
                 onClick={() => handleRemove(img.publicId)}
-                className="absolute top-1.5 right-1.5 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-roadix-navy-deep/80 text-white transition hover:bg-roadix-red"
+                className="absolute top-1.5 right-1.5 inline-flex h-6 w-6 cursor-pointer items-center justify-center bg-roadix-navy-deep/90 text-white transition hover:bg-roadix-red"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>

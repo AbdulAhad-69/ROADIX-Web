@@ -109,6 +109,11 @@ export type SettlementMethod = (typeof SETTLEMENT_METHODS)[number];
 export const SETTLEMENT_STATUSES = ["pending", "paid", "failed", "refunded"] as const;
 export type SettlementStatus = (typeof SETTLEMENT_STATUSES)[number];
 
+export const DHAKA_DEFAULT_COORDS = {
+  latitude: 23.8103,
+  longitude: 90.4125,
+} as const;
+
 export function formatBdt(amount: number | string): string {
   const num = typeof amount === "string" ? Number(amount) : amount;
   if (!Number.isFinite(num)) return "৳0";
