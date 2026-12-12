@@ -23,12 +23,6 @@ const navSections = [
   { id: "mechanics", label: "Mechanics", code: "05" },
 ];
 
-function getRolePath(role: UserRole): string {
-  if (role === "admin") return "/admin";
-  if (role === "mechanic") return "/mechanic";
-  return "/motorist";
-}
-
 function formatDhakaClock(date: Date): string {
   try {
     return new Intl.DateTimeFormat("en-US", {
@@ -53,7 +47,8 @@ export function CommandRail({ user }: CommandRailProps) {
   const railRef = useRef<HTMLElement | null>(null);
 
   const sosHref = user ? "/sos" : "/login?next=%2Fsos";
-  const accountHref = user ? getRolePath(user.role) : "/login";
+  // shortcut: route DASHBOARD directly to /sos until Steps 8-10 implement /motorist, /mechanic, and /admin.
+  const accountHref = user ? "/sos" : "/login";
   const accountLabel = user ? "DASHBOARD" : "SIGN IN";
 
   useEffect(() => {

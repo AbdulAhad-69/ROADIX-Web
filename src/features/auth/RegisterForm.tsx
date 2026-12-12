@@ -87,8 +87,8 @@ export function RegisterForm({
         throw new Error(res.error.message ?? "Could not create account.");
       }
 
-      // shortcut: route to / until Steps 8-9 implement /motorist and /mechanic dashboards.
-      router.push("/");
+      // shortcut: route to /sos until Steps 8-9 implement /motorist and /mechanic dashboards.
+      router.push("/sos");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Account creation failed.");
@@ -103,7 +103,7 @@ export function RegisterForm({
     try {
       const res = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/",
+        callbackURL: "/sos",
       });
       if (res.error) {
         throw new Error(res.error.message ?? "Google registration failed.");

@@ -60,11 +60,11 @@ export function LoginForm({
         throw new Error(res.error.message ?? "Invalid email or password.");
       }
 
-      // shortcut: route /motorist, /mechanic, /admin targets to / until Steps 8-10 build those dashboards.
+      // shortcut: route signed-in users to /sos by default until Steps 8-10 build /motorist, /mechanic, and /admin.
       const destination =
         nextPath.startsWith("/sos") || nextPath.startsWith("/requests/")
           ? nextPath
-          : "/";
+          : "/sos";
       router.push(destination);
       router.refresh();
     } catch (err) {
@@ -81,7 +81,7 @@ export function LoginForm({
       const callbackURL =
         nextPath.startsWith("/sos") || nextPath.startsWith("/requests/")
           ? nextPath
-          : "/";
+          : "/sos";
       const res = await authClient.signIn.social({
         provider: "google",
         callbackURL,

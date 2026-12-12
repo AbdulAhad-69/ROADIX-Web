@@ -20,8 +20,8 @@ export default async function RegisterPage({
     try {
       const session = await getSession();
       if (session) {
-        // shortcut: redirect signed-in users to / until Steps 8-9 build role dashboards.
-        redirect("/");
+        // shortcut: redirect signed-in users to /sos until Steps 8-9 build role dashboards.
+        redirect("/sos");
       }
     } catch {
       // Render registration cleanly.

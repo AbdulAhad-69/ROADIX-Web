@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { SosIntakeForm } from "@/features/sos/SosIntakeForm";
 import { getSession } from "@/server/auth/session";
+import { listMotoristRequests } from "@/server/services/requests.service";
 import { listUserVehicles } from "@/server/services/vehicles.service";
 import { isServiceCategoryId } from "@/shared/validators/requests";
 
@@ -25,13 +26,17 @@ export default async function SosPage({
     redirect(`/login?next=${encodeURIComponent(sosPath)}`);
   }
 
-  const savedVehicles = await listUserVehicles(session.user.id);
+  const [savedVehicles, recentRequests] = await Promise.all([
+    listUserVehicles(session.user.id),
+    listMotoristRequests(session.user.id),
+  ]);
 
   return (
     <SosIntakeForm
       initialCategory={initialCategory}
       userName={session.user.name}
       savedVehicles={savedVehicles}
+      recentRequests={recentRequests.slice(0, 5)}
     />
   );
 }

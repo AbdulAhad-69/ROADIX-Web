@@ -20,11 +20,11 @@ export default async function LoginPage({
     try {
       const session = await getSession();
       if (session) {
-        // shortcut: route /motorist, /mechanic, /admin targets to / until Steps 8-10 build those dashboards.
+        // shortcut: route signed-in users to /sos by default until Steps 8-10 build /motorist, /mechanic, and /admin.
         const destination =
           nextPath.startsWith("/sos") || nextPath.startsWith("/requests/")
             ? nextPath
-            : "/";
+            : "/sos";
         redirect(destination);
       }
     } catch {

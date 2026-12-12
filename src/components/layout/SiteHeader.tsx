@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { getRoleHomePath } from "@/server/auth/roles";
 import type { UserRole } from "@/shared/constants/roadix";
 
 interface SiteHeaderProps {
@@ -48,7 +47,8 @@ export function SiteHeader({ user }: SiteHeaderProps) {
           {user ? (
             <>
               <Button variant="outline" size="sm" asChild>
-                <Link href={getRoleHomePath(user.role)}>Dashboard</Link>
+                {/* shortcut: route Dashboard to /sos until Steps 8-10 build role dashboards. */}
+                <Link href="/sos">Dashboard</Link>
               </Button>
               <Button variant="emergency" size="sm" asChild>
                 <Link href="/sos">Emergency SOS</Link>

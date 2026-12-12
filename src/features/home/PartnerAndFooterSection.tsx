@@ -13,7 +13,8 @@ export function PartnerAndFooterSection({
   isAuthenticated,
 }: PartnerAndFooterSectionProps) {
   const sosHref = isAuthenticated ? "/sos" : "/login?next=%2Fsos";
-  const mechanicHref = isAuthenticated ? "/mechanic" : "/register?role=mechanic";
+  // shortcut: route signed-in mechanic CTA to /sos until Step 9 implements /mechanic.
+  const mechanicHref = isAuthenticated ? "/sos" : "/register?role=mechanic";
 
   return (
     <div id="mechanics" className="bg-white">

@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  ArrowUpRight,
   BatteryCharging,
   Check,
   Crosshair,
@@ -23,12 +25,13 @@ import { Input } from "@/components/ui/input";
 import { apiFetch } from "@/lib/api-client";
 import {
   DHAKA_DEFAULT_COORDS,
+  REQUEST_STATUS_LABELS,
   SERVICE_CATEGORIES,
   VEHICLE_TYPES,
   type ServiceCategoryId,
   type VehicleType,
 } from "@/shared/constants/roadix";
-import type { VehicleSummary } from "@/shared/types/requests";
+import type { RequestListItem, VehicleSummary } from "@/shared/types/requests";
 import { createRequestSchema } from "@/shared/validators/requests";
 import type { UploadedImage } from "@/shared/validators/uploads";
 
@@ -50,6 +53,7 @@ interface SosIntakeFormProps {
   initialCategory: ServiceCategoryId;
   userName: string;
   savedVehicles: VehicleSummary[];
+  recentRequests?: RequestListItem[];
 }
 
 const CATEGORY_ICONS: Record<ServiceCategoryId, typeof BatteryCharging> = {
@@ -65,6 +69,7 @@ export function SosIntakeForm({
   initialCategory,
   userName,
   savedVehicles,
+  recentRequests = [],
 }: SosIntakeFormProps) {
   const router = useRouter();
 
@@ -215,6 +220,62 @@ export function SosIntakeForm({
           the right equipment.
         </p>
       </div>
+
+      {recentRequests.length > 0 ? (
+        <section
+          aria-label="Recent SOS requests"
+          className="mb-8 border border-roadix-navy/25 bg-surface-subtle p-4 sm:p-5"
+        >
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
+            <p className="font-mono text-[11px] font-medium tracking-[0.12em] text-roadix-navy uppercase">
+              [ YOUR RECENT SOS DISPATCHES ]
+            </p>
+            <span className="font-mono text-[11px] text-muted-foreground uppercase">
+              Latest {recentRequests.length}
+            </span>
+          </div>
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {recentRequests.map((item) => (
+              <div
+                key={item.id}
+                className="flex flex-col justify-between gap-3 border border-border bg-white p-3.5"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] font-semibold text-roadix-navy">
+                      RDX-{item.id.slice(0, 8).toUpperCase()}
+                    </span>
+                    <Badge
+                      variant={
+                        item.status === "cancelled" || item.status === "escalated_towing"
+                          ? "red"
+                          : item.status === "requested"
+                            ? "softRed"
+                            : "softNavy"
+                      }
+                    >
+                      {REQUEST_STATUS_LABELS[item.status]}
+                    </Badge>
+                  </div>
+                  <p className="font-display text-sm font-semibold text-roadix-navy-deep">
+                    {item.categoryLabel}
+                  </p>
+                  <p className="line-clamp-1 text-xs text-muted-foreground">
+                    {item.locationDescription}
+                  </p>
+                </div>
+                <Link
+                  href={`/requests/${item.id}`}
+                  className="inline-flex items-center justify-between border border-roadix-navy/25 bg-surface-subtle px-3 py-1.5 font-mono text-[11px] font-medium text-roadix-navy uppercase transition hover:border-roadix-navy hover:bg-roadix-navy hover:text-white"
+                >
+                  <GlitchText text="OPEN TRACKER" />
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <form
         onSubmit={(e) => void handleSubmit(e)}
