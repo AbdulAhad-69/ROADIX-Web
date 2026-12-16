@@ -78,7 +78,42 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #334155 transparent;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #334155;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #0f2447;
   }
 
   * {
@@ -165,12 +200,66 @@
   animation: slow-spin 18s linear infinite;
 }
 
+/* Opacity-only fade with backwards fill avoids leaving a transform containing block on fixed descendants. */
+@keyframes route-enter {
+  from {
+    opacity: 0.01;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-route-enter {
+  animation: route-enter 220ms ease-out backwards;
+}
+
+@keyframes beacon-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 8px rgba(220, 38, 38, 0.7);
+  }
+  50% {
+    opacity: 0.4;
+    box-shadow: 0 0 2px rgba(220, 38, 38, 0.2);
+  }
+}
+
+.animate-beacon {
+  animation: beacon-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes corridor-sweep {
+  0% {
+    transform: translateX(-25%);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.45;
+  }
+  70% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateX(125%);
+    opacity: 0;
+  }
+}
+
+.animate-corridor-sweep {
+  animation: corridor-sweep 7s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-reticle,
-  .glitch-flash {
+  .glitch-flash,
+  .animate-route-enter,
+  .animate-beacon,
+  .animate-corridor-sweep {
     animation: none;
   }
 }

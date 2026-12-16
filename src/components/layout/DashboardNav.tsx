@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
+import { motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { ChamferButton } from "@/components/ui/chamfer-button";
 import { GlitchText } from "@/components/ui/glitch-text";
@@ -61,13 +62,23 @@ export function DashboardNav({ user }: DashboardNavProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`px-3 py-1.5 font-mono text-xs font-medium tracking-[0.08em] uppercase transition ${
+                className={`relative px-3 py-1.5 font-mono text-xs font-medium tracking-[0.08em] uppercase transition-colors ${
                   item.active
-                    ? "border-l-2 border-roadix-red bg-white/15 text-white"
+                    ? "text-white"
                     : "text-blue-100 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <GlitchText text={item.label} />
+                {item.active ? (
+                  <motion.span
+                    layoutId="dashboard-nav-active"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    aria-hidden="true"
+                    className="absolute inset-0 border-l-2 border-roadix-red bg-white/15"
+                  />
+                ) : null}
+                <span className="relative z-10">
+                  <GlitchText text={item.label} />
+                </span>
               </Link>
             ))}
           </nav>

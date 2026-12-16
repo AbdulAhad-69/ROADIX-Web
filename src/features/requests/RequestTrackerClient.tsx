@@ -13,6 +13,8 @@ import {
   ShieldCheck,
   Wrench,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { ROADIX_EASE, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
 import { Badge } from "@/components/ui/badge";
 import { ChamferButton } from "@/components/ui/chamfer-button";
 import { GlitchText } from "@/components/ui/glitch-text";
@@ -151,29 +153,43 @@ export function RequestTrackerClient({
         </div>
       </div>
 
-      {refreshError ? (
-        <p
-          role="alert"
-          className="border border-roadix-red/40 bg-roadix-red-soft px-4 py-3 text-xs font-medium text-roadix-red-dark"
-        >
-          {refreshError}
-        </p>
-      ) : null}
+      <AnimatePresence>
+        {refreshError ? (
+          <motion.p
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.2, ease: ROADIX_EASE }}
+            role="alert"
+            className="border border-roadix-red/40 bg-roadix-red-soft px-4 py-3 text-xs font-medium text-roadix-red-dark"
+          >
+            {refreshError}
+          </motion.p>
+        ) : null}
+      </AnimatePresence>
 
       {/* Special Terminal / Escalation Banner */}
-      {request.status === "cancelled" || request.status === "escalated_towing" ? (
-        <div className="flex items-start gap-3 border border-roadix-red bg-roadix-red-soft p-4 text-roadix-red-dark">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-          <div className="space-y-1 text-sm">
-            <p className="font-display font-semibold">
-              {REQUEST_STATUS_LABELS[request.status]}
-            </p>
-            {request.cancellationReason ? (
-              <p className="text-xs">{request.cancellationReason}</p>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+      <AnimatePresence>
+        {request.status === "cancelled" || request.status === "escalated_towing" ? (
+          <motion.div
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.24, ease: ROADIX_EASE }}
+            className="flex items-start gap-3 border border-roadix-red bg-roadix-red-soft p-4 text-roadix-red-dark"
+          >
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+            <div className="space-y-1 text-sm">
+              <p className="font-display font-semibold">
+                {REQUEST_STATUS_LABELS[request.status]}
+              </p>
+              {request.cancellationReason ? (
+                <p className="text-xs">{request.cancellationReason}</p>
+              ) : null}
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
 
       {/* 9-Stage Sequential Dispatch Stepper */}
       <section className="border border-border bg-surface-subtle p-5">
@@ -189,7 +205,11 @@ export function RequestTrackerClient({
           </span>
         </div>
 
-        <ol className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-9">
+        <StaggerGroup
+          immediate
+          staggerDelay={0.035}
+          className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-9"
+        >
           {SEQUENTIAL_STEPS.map((step, index) => {
             const isCompleted =
               currentStepIndex > index ||
@@ -198,31 +218,35 @@ export function RequestTrackerClient({
               currentStepIndex === index && request.status !== "completed";
 
             return (
-              <li
-                key={step.status}
-                className={`border p-2.5 transition ${
-                  isCurrent
-                    ? "border-roadix-red bg-roadix-navy text-white"
-                    : isCompleted
-                      ? "border-roadix-navy/30 bg-white text-roadix-navy-deep"
-                      : "border-border bg-white/60 text-muted-foreground"
-                }`}
-              >
-                <div className="mb-1.5 flex items-center justify-between font-mono text-[10px]">
-                  <span>0{index + 1}</span>
-                  {isCompleted ? (
-                    <Check className="h-3.5 w-3.5 text-roadix-navy" aria-hidden="true" />
-                  ) : isCurrent ? (
-                    <span className="h-2 w-2 bg-roadix-red" aria-hidden="true" />
-                  ) : null}
+              <StaggerItem key={step.status}>
+                <div
+                  className={`h-full border p-2.5 transition-colors ${
+                    isCurrent
+                      ? "border-roadix-red bg-roadix-navy text-white"
+                      : isCompleted
+                        ? "border-roadix-navy/30 bg-white text-roadix-navy-deep"
+                        : "border-border bg-white/60 text-muted-foreground"
+                  }`}
+                >
+                  <div className="mb-1.5 flex items-center justify-between font-mono text-[10px]">
+                    <span>0{index + 1}</span>
+                    {isCompleted ? (
+                      <Check className="h-3.5 w-3.5 text-roadix-navy" aria-hidden="true" />
+                    ) : isCurrent ? (
+                      <span
+                        className="animate-beacon h-2 w-2 bg-roadix-red"
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                  </div>
+                  <p className="font-mono text-[11px] font-semibold leading-tight uppercase">
+                    {step.shortLabel}
+                  </p>
                 </div>
-                <p className="font-mono text-[11px] font-semibold leading-tight uppercase">
-                  {step.shortLabel}
-                </p>
-              </li>
+              </StaggerItem>
             );
           })}
-        </ol>
+        </StaggerGroup>
       </section>
 
       {/* Main Content Split */}

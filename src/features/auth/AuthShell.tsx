@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import { ArrowLeft } from "lucide-react";
+import { ROADIX_EASE, ScrollReveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
 import { GlitchText } from "@/components/ui/glitch-text";
 
 const protocolInvariants = [
@@ -162,53 +164,67 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          {/* 3 Hairline Protocol Invariants with Left Highlight */}
-          <div className="relative z-10 space-y-1 border-t border-white/15 pt-6">
+          {/* 3 Hairline Protocol Invariants with Left Highlight & Stagger Entrance */}
+          <StaggerGroup
+            immediate
+            delayChildren={0.12}
+            staggerDelay={0.07}
+            className="relative z-10 space-y-1 border-t border-white/15 pt-6"
+          >
             {protocolInvariants.map((item) => {
               const lit = hoveredCode === item.code;
               return (
-                <div
+                <StaggerItem
                   key={item.code}
-                  onMouseEnter={() => setHoveredCode(item.code)}
-                  onMouseLeave={() => setHoveredCode(null)}
                   className="relative -mx-8 px-8 py-3 transition-colors"
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`absolute inset-y-2 left-0 w-[3px] bg-roadix-red transition-opacity duration-200 ${
-                      lit
-                        ? "opacity-100 shadow-[0_0_12px_rgba(220,38,38,0.9)]"
-                        : "opacity-0"
-                    }`}
-                  />
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-0 bg-gradient-to-r from-roadix-red/20 via-white/6 to-transparent transition-opacity duration-200 ${
-                      lit ? "opacity-100" : "opacity-0"
-                    }`}
-                  />
-                  <div className="relative z-10 flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-medium text-red-400">
-                      {item.code}
-                    </span>
-                    <div>
-                      <p className="font-mono text-xs font-medium tracking-[0.1em] text-white uppercase">
-                        {item.title}
-                      </p>
-                      <p className="mt-1 text-xs leading-relaxed text-blue-100/75">
-                        {item.detail}
-                      </p>
+                  <div
+                    onMouseEnter={() => setHoveredCode(item.code)}
+                    onMouseLeave={() => setHoveredCode(null)}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-y-2 left-0 w-[3px] bg-roadix-red transition-opacity duration-200 ${
+                        lit
+                          ? "opacity-100 shadow-[0_0_12px_rgba(220,38,38,0.9)]"
+                          : "opacity-0"
+                      }`}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-0 bg-gradient-to-r from-roadix-red/20 via-white/6 to-transparent transition-opacity duration-200 ${
+                        lit ? "opacity-100" : "opacity-0"
+                      }`}
+                    />
+                    <div className="relative z-10 flex items-baseline gap-3">
+                      <span className="font-mono text-xs font-medium text-red-400">
+                        {item.code}
+                      </span>
+                      <div>
+                        <p className="font-mono text-xs font-medium tracking-[0.1em] text-white uppercase">
+                          {item.title}
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-blue-100/75">
+                          {item.detail}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerGroup>
         </aside>
 
         {/* Right Pure White Chamfered Form Canvas */}
         <main className="chamfer-md flex flex-col justify-center bg-white px-5 py-10 text-roadix-navy-deep sm:px-10 lg:col-span-7 lg:px-14">
-          <div className="relative mx-auto w-full max-w-[440px] border border-border/80 bg-white p-6 sm:p-8">
+          <ScrollReveal
+            immediate
+            delay={0.05}
+            y={14}
+            duration={0.4}
+            className="relative mx-auto w-full max-w-[440px] border border-border/80 bg-white p-6 sm:p-8"
+          >
             <span
               aria-hidden="true"
               className="pointer-events-none absolute -top-px -left-px h-5 w-5 border-t-2 border-l-2 border-roadix-red"
@@ -230,29 +246,49 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
               <div className="mb-7 grid grid-cols-2 border border-border bg-[#f8fafc]">
                 <Link
                   href="/login"
-                  className={`py-2.5 text-center font-mono text-xs font-medium tracking-[0.11em] uppercase transition ${
+                  className={`relative py-2.5 text-center font-mono text-xs font-medium tracking-[0.11em] uppercase transition-colors ${
                     pathname === "/login"
-                      ? "bg-roadix-navy text-white"
+                      ? "text-white"
                       : "text-roadix-navy/70 hover:text-roadix-navy"
                   }`}
                 >
-                  <GlitchText text="01 SIGN IN" />
+                  {pathname === "/login" ? (
+                    <motion.span
+                      layoutId="auth-tab-active"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-roadix-navy"
+                    />
+                  ) : null}
+                  <span className="relative z-10">
+                    <GlitchText text="01 SIGN IN" />
+                  </span>
                 </Link>
                 <Link
                   href="/register"
-                  className={`border-l border-border py-2.5 text-center font-mono text-xs font-medium tracking-[0.11em] uppercase transition ${
+                  className={`relative border-l border-border py-2.5 text-center font-mono text-xs font-medium tracking-[0.11em] uppercase transition-colors ${
                     pathname === "/register"
-                      ? "bg-roadix-navy text-white"
+                      ? "text-white"
                       : "text-roadix-navy/70 hover:text-roadix-navy"
                   }`}
                 >
-                  <GlitchText text="02 REGISTER" />
+                  {pathname === "/register" ? (
+                    <motion.span
+                      layoutId="auth-tab-active"
+                      transition={{ duration: 0.25, ease: ROADIX_EASE }}
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-roadix-navy"
+                    />
+                  ) : null}
+                  <span className="relative z-10">
+                    <GlitchText text="02 REGISTER" />
+                  </span>
                 </Link>
               </div>
             ) : null}
 
             {children}
-          </div>
+          </ScrollReveal>
         </main>
       </div>
     </div>

@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { ROADIX_EASE } from "@/components/motion/Reveal";
 import { ChamferButton } from "@/components/ui/chamfer-button";
 import { GlitchText } from "@/components/ui/glitch-text";
 import { Input } from "@/components/ui/input";
@@ -184,14 +186,20 @@ export function LoginForm({
           ) : null}
         </div>
 
-        {error ? (
-          <p
-            role="alert"
-            className="border border-roadix-red/40 bg-roadix-red-soft px-3.5 py-2.5 text-xs font-medium text-roadix-red-dark"
-          >
-            {error}
-          </p>
-        ) : null}
+        <AnimatePresence>
+          {error ? (
+            <motion.p
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2, ease: ROADIX_EASE }}
+              role="alert"
+              className="border border-roadix-red/40 bg-roadix-red-soft px-3.5 py-2.5 text-xs font-medium text-roadix-red-dark"
+            >
+              {error}
+            </motion.p>
+          ) : null}
+        </AnimatePresence>
 
         <ChamferButton
           type="submit"

@@ -17,7 +17,9 @@ import {
   Truck,
   Wrench,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { ImageUploadField } from "@/components/media/ImageUploadField";
+import { ROADIX_EASE, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
 import { Badge } from "@/components/ui/badge";
 import { ChamferButton } from "@/components/ui/chamfer-button";
 import { GlitchText } from "@/components/ui/glitch-text";
@@ -283,69 +285,78 @@ export function SosIntakeForm({
         noValidate
       >
         {/* Left Column: Structured SOS Form */}
-        <div className="space-y-8 lg:col-span-7">
+        <StaggerGroup
+          immediate
+          staggerDelay={0.07}
+          className="space-y-8 lg:col-span-7"
+        >
           {/* Section 01: Breakdown Category */}
-          <section className="space-y-3 border border-border bg-white p-5 sm:p-6">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <div>
-                <p className="font-mono text-[11px] font-medium tracking-[0.12em] text-roadix-red uppercase">
-                  01 {"//"} BREAKDOWN CATEGORY
-                </p>
-                <h2 className="font-display text-lg font-semibold text-roadix-navy-deep">
-                  What happened on the road?
-                </h2>
+          <StaggerItem>
+            <section className="space-y-3 border border-border bg-white p-5 sm:p-6">
+              <div className="flex items-center justify-between border-b border-border pb-3">
+                <div>
+                  <p className="font-mono text-[11px] font-medium tracking-[0.12em] text-roadix-red uppercase">
+                    01 {"//"} BREAKDOWN CATEGORY
+                  </p>
+                  <h2 className="font-display text-lg font-semibold text-roadix-navy-deep">
+                    What happened on the road?
+                  </h2>
+                </div>
+                <Badge variant="outline">{selectedCategory.label}</Badge>
               </div>
-              <Badge variant="outline">{selectedCategory.label}</Badge>
-            </div>
 
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {SERVICE_CATEGORIES.map((category) => {
-                const Icon = CATEGORY_ICONS[category.id];
-                const active = categoryId === category.id;
-                return (
-                  <button
-                    key={category.id}
-                    type="button"
-                    onClick={() => setCategoryId(category.id)}
-                    aria-pressed={active}
-                    className={`group flex cursor-pointer items-start gap-3 border p-3.5 text-left transition ${
-                      active
-                        ? "border-roadix-navy bg-roadix-navy text-white"
-                        : "border-border bg-surface-subtle text-roadix-navy-deep hover:border-roadix-navy/60 hover:bg-white"
-                    }`}
-                  >
-                    <span
-                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center border ${
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {SERVICE_CATEGORIES.map((category) => {
+                  const Icon = CATEGORY_ICONS[category.id];
+                  const active = categoryId === category.id;
+                  return (
+                    <motion.button
+                      key={category.id}
+                      type="button"
+                      whileTap={{ scale: 0.99 }}
+                      transition={{ duration: 0.14 }}
+                      onClick={() => setCategoryId(category.id)}
+                      aria-pressed={active}
+                      className={`group flex cursor-pointer items-start gap-3 border p-3.5 text-left transition ${
                         active
-                          ? "border-roadix-red bg-roadix-red text-white"
-                          : "border-roadix-navy/20 bg-white text-roadix-navy"
+                          ? "border-roadix-navy bg-roadix-navy text-white"
+                          : "border-border bg-surface-subtle text-roadix-navy-deep hover:border-roadix-navy/60 hover:bg-white"
                       }`}
                     >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0 space-y-1">
-                      <span className="flex items-center justify-between gap-2 font-display text-sm font-semibold">
-                        <span>{category.label}</span>
-                        {active ? (
-                          <Check className="h-4 w-4 shrink-0 text-roadix-red" aria-hidden="true" />
-                        ) : null}
-                      </span>
                       <span
-                        className={`block text-xs leading-snug ${
-                          active ? "text-blue-100" : "text-muted-foreground"
+                        className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center border transition-colors ${
+                          active
+                            ? "border-roadix-red bg-roadix-red text-white"
+                            : "border-roadix-navy/20 bg-white text-roadix-navy"
                         }`}
                       >
-                        {category.description}
+                        <Icon className="h-4 w-4" aria-hidden="true" />
                       </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+                      <span className="min-w-0 space-y-1">
+                        <span className="flex items-center justify-between gap-2 font-display text-sm font-semibold">
+                          <span>{category.label}</span>
+                          {active ? (
+                            <Check className="h-4 w-4 shrink-0 text-roadix-red" aria-hidden="true" />
+                          ) : null}
+                        </span>
+                        <span
+                          className={`block text-xs leading-snug ${
+                            active ? "text-blue-100" : "text-muted-foreground"
+                          }`}
+                        >
+                          {category.description}
+                        </span>
+                      </span>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </section>
+          </StaggerItem>
 
           {/* Section 02: Vehicle Class & Saved Vehicle */}
-          <section className="space-y-4 border border-border bg-white p-5 sm:p-6">
+          <StaggerItem>
+            <section className="space-y-4 border border-border bg-white p-5 sm:p-6">
             <div className="border-b border-border pb-3">
               <p className="font-mono text-[11px] font-medium tracking-[0.12em] text-roadix-red uppercase">
                 02 {"//"} VEHICLE DETAILS
@@ -388,27 +399,38 @@ export function SosIntakeForm({
                 {VEHICLE_TYPES.map((vt) => {
                   const active = vehicleType === vt.id;
                   return (
-                    <button
+                    <motion.button
                       key={vt.id}
                       type="button"
+                      whileTap={{ scale: 0.985 }}
                       onClick={() => setVehicleType(vt.id)}
                       aria-pressed={active}
-                      className={`cursor-pointer border px-3 py-2.5 text-left font-mono text-xs font-medium tracking-[0.06em] uppercase transition ${
+                      className={`relative cursor-pointer border px-3 py-2.5 text-left font-mono text-xs font-medium tracking-[0.06em] uppercase transition-colors ${
                         active
-                          ? "border-roadix-navy bg-roadix-navy text-white"
+                          ? "border-roadix-navy text-white"
                           : "border-border bg-surface-subtle text-roadix-navy hover:border-roadix-navy/60 hover:bg-white"
                       }`}
                     >
-                      {vt.label}
-                    </button>
+                      {active ? (
+                        <motion.span
+                          layoutId="sos-vehicle-active"
+                          transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                          aria-hidden="true"
+                          className="absolute inset-0 bg-roadix-navy"
+                        />
+                      ) : null}
+                      <span className="relative z-10">{vt.label}</span>
+                    </motion.button>
                   );
                 })}
               </div>
             </div>
-          </section>
+            </section>
+          </StaggerItem>
 
           {/* Section 03: Location Description, Notes & Photos */}
-          <section className="space-y-4 border border-border bg-white p-5 sm:p-6">
+          <StaggerItem>
+            <section className="space-y-4 border border-border bg-white p-5 sm:p-6">
             <div className="border-b border-border pb-3">
               <p className="font-mono text-[11px] font-medium tracking-[0.12em] text-roadix-red uppercase">
                 03 {"//"} LOCATION &amp; DIAGNOSTIC NOTES
@@ -467,8 +489,9 @@ export function SosIntakeForm({
                 onChange={setPhotos}
               />
             </div>
-          </section>
-        </div>
+            </section>
+          </StaggerItem>
+        </StaggerGroup>
 
         {/* Right Column: Interactive Map Pin + Dispatch Summary */}
         <aside className="space-y-5 lg:col-span-5 lg:sticky lg:top-20">
@@ -539,14 +562,20 @@ export function SosIntakeForm({
               </div>
             </div>
 
-            {geoNotice ? (
-              <p
-                role="status"
-                className="mt-2.5 border border-roadix-navy/25 bg-roadix-navy-soft px-3 py-2 text-xs text-roadix-navy"
-              >
-                {geoNotice}
-              </p>
-            ) : null}
+            <AnimatePresence>
+              {geoNotice ? (
+                <motion.p
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.2, ease: ROADIX_EASE }}
+                  role="status"
+                  className="mt-2.5 border border-roadix-navy/25 bg-roadix-navy-soft px-3 py-2 text-xs text-roadix-navy"
+                >
+                  {geoNotice}
+                </motion.p>
+              ) : null}
+            </AnimatePresence>
           </div>
 
           {/* Summary & Emergency Dispatch CTA */}
@@ -601,14 +630,20 @@ export function SosIntakeForm({
               </p>
             </div>
 
-            {error ? (
-              <p
-                role="alert"
-                className="border border-roadix-red/40 bg-roadix-red-soft px-3.5 py-2.5 text-xs font-medium text-roadix-red-dark"
-              >
-                {error}
-              </p>
-            ) : null}
+            <AnimatePresence>
+              {error ? (
+                <motion.p
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.2, ease: ROADIX_EASE }}
+                  role="alert"
+                  className="border border-roadix-red/40 bg-roadix-red-soft px-3.5 py-2.5 text-xs font-medium text-roadix-red-dark"
+                >
+                  {error}
+                </motion.p>
+              ) : null}
+            </AnimatePresence>
 
             <ChamferButton
               type="submit"

@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { ImagePlus, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { ROADIX_EASE } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api-client";
 import {
@@ -134,28 +136,35 @@ export function ImageUploadField({
 
       {value.length > 0 ? (
         <div className="grid grid-cols-3 gap-2.5">
-          {value.map((img) => (
-            <div
-              key={img.publicId}
-              className="relative aspect-4/3 overflow-hidden border border-roadix-navy/20 bg-muted"
-            >
-              <Image
-                src={img.secureUrl}
-                alt="Uploaded preview"
-                fill
-                sizes="160px"
-                className="object-cover"
-              />
-              <button
-                type="button"
-                aria-label="Remove uploaded image"
-                onClick={() => handleRemove(img.publicId)}
-                className="absolute top-1.5 right-1.5 inline-flex h-6 w-6 cursor-pointer items-center justify-center bg-roadix-navy-deep/90 text-white transition hover:bg-roadix-red"
+          <AnimatePresence>
+            {value.map((img) => (
+              <motion.div
+                key={img.publicId}
+                layout
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.92 }}
+                transition={{ duration: 0.22, ease: ROADIX_EASE }}
+                className="relative aspect-4/3 overflow-hidden border border-roadix-navy/20 bg-muted"
               >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-          ))}
+                <Image
+                  src={img.secureUrl}
+                  alt="Uploaded preview"
+                  fill
+                  sizes="160px"
+                  className="object-cover"
+                />
+                <button
+                  type="button"
+                  aria-label="Remove uploaded image"
+                  onClick={() => handleRemove(img.publicId)}
+                  className="absolute top-1.5 right-1.5 inline-flex h-6 w-6 cursor-pointer items-center justify-center bg-roadix-navy-deep/90 text-white transition hover:bg-roadix-red"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
       ) : null}
 

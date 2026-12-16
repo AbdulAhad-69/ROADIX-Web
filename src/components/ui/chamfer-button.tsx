@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { motion } from "motion/react";
 import { GlitchText } from "@/components/ui/glitch-text";
 import { cn } from "@/lib/utils";
 
@@ -13,7 +14,10 @@ function PixelChevron({ className }: { className?: string }) {
       viewBox="0 0 8 9"
       fill="currentColor"
       aria-hidden="true"
-      className={cn("shrink-0", className)}
+      className={cn(
+        "shrink-0 transition-transform duration-200 group-hover/chamfer:translate-x-0.5",
+        className,
+      )}
     >
       <rect x="0" y="0" width="2.5" height="2.5" />
       <rect x="3" y="3.2" width="2.5" height="2.5" />
@@ -68,9 +72,11 @@ export function ChamferButton({
   const [glitchTick, setGlitchTick] = useState(0);
 
   const content = (
-    <span
+    <motion.span
+      whileTap={disabled ? undefined : { scale: 0.985 }}
+      transition={{ type: "spring", stiffness: 460, damping: 28 }}
       className={cn(
-        "chamfer-sm inline-flex p-[1px] transition-all duration-200",
+        "group/chamfer chamfer-sm inline-flex p-[1px] transition-all duration-200",
         outerBorderTone[variant],
         fullWidth ? "w-full" : "w-fit",
         disabled && "pointer-events-none opacity-50",
@@ -88,7 +94,7 @@ export function ChamferButton({
         <PixelChevron />
         <GlitchText text={label} trigger={glitchTick} className="tabular-nums" />
       </span>
-    </span>
+    </motion.span>
   );
 
   if (href) {

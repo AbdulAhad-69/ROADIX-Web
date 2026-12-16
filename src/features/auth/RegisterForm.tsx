@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { ROADIX_EASE } from "@/components/motion/Reveal";
 import { ChamferButton } from "@/components/ui/chamfer-button";
 import { GlitchText } from "@/components/ui/glitch-text";
 import { Input } from "@/components/ui/input";
@@ -147,32 +149,48 @@ export function RegisterForm({
                   key={option.id}
                   type="button"
                   onClick={() => setRequestedRole(option.id)}
-                  className={`flex cursor-pointer items-center justify-between border px-3 py-2.5 text-left font-mono text-xs font-medium uppercase transition ${
+                  className={`relative flex cursor-pointer items-center justify-between border px-3 py-2.5 text-left font-mono text-xs font-medium uppercase transition-colors ${
                     active
-                      ? "border-roadix-navy bg-roadix-navy text-white"
+                      ? "border-roadix-navy text-white"
                       : "border-border bg-[#f8fafc] text-roadix-navy/75 hover:border-roadix-navy hover:text-roadix-navy"
                   }`}
                 >
-                  <span>
+                  {active ? (
+                    <motion.span
+                      layoutId="register-role-active"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-roadix-navy"
+                    />
+                  ) : null}
+                  <span className="relative z-10">
                     <span className={active ? "text-red-400" : "text-roadix-navy/45"}>
                       {option.code}
                     </span>{" "}
                     <GlitchText text={option.label} />
                   </span>
                   <span
-                    className={`h-2 w-2 ${active ? "bg-roadix-red" : "bg-border"}`}
+                    className={`relative z-10 h-2 w-2 ${active ? "bg-roadix-red" : "bg-border"}`}
                     aria-hidden="true"
                   />
                 </button>
               );
             })}
           </div>
-          {requestedRole === "mechanic" ? (
-            <p className="border-l-2 border-roadix-red bg-[#f8fafc] px-3 py-2 font-mono text-[11px] leading-relaxed text-roadix-navy/85">
-              Mechanic partners start with standard motorist privileges until an
-              administrator verifies their workshop profile.
-            </p>
-          ) : null}
+          <AnimatePresence>
+            {requestedRole === "mechanic" ? (
+              <motion.p
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.22, ease: ROADIX_EASE }}
+                className="overflow-hidden border-l-2 border-roadix-red bg-[#f8fafc] px-3 py-2 font-mono text-[11px] leading-relaxed text-roadix-navy/85"
+              >
+                Mechanic partners start with standard motorist privileges until an
+                administrator verifies their workshop profile.
+              </motion.p>
+            ) : null}
+          </AnimatePresence>
         </fieldset>
 
         <Input
@@ -247,27 +265,35 @@ export function RegisterForm({
             </button>
           </div>
 
-          {password.length > 0 ? (
-            <div className="space-y-1 pt-0.5">
-              <div className="grid grid-cols-4 gap-1">
-                {[1, 2, 3, 4].map((seg) => (
-                  <span
-                    key={seg}
-                    className={`h-1 ${
-                      seg <= strength.score
-                        ? strength.score <= 1
-                          ? "bg-roadix-red"
-                          : "bg-roadix-navy"
-                        : "bg-border"
-                    }`}
-                  />
-                ))}
-              </div>
-              <p className="font-mono text-[10px] font-medium tracking-[0.1em] text-muted-foreground">
-                STRENGTH: {strength.label}
-              </p>
-            </div>
-          ) : null}
+          <AnimatePresence>
+            {password.length > 0 ? (
+              <motion.div
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18, ease: ROADIX_EASE }}
+                className="space-y-1 pt-0.5"
+              >
+                <div className="grid grid-cols-4 gap-1">
+                  {[1, 2, 3, 4].map((seg) => (
+                    <span
+                      key={seg}
+                      className={`h-1 transition-colors duration-200 ${
+                        seg <= strength.score
+                          ? strength.score <= 1
+                            ? "bg-roadix-red"
+                            : "bg-roadix-navy"
+                          : "bg-border"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <p className="font-mono text-[10px] font-medium tracking-[0.1em] text-muted-foreground">
+                  STRENGTH: {strength.label}
+                </p>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
 
           {fieldErrors.password ? (
             <p className="text-xs font-medium text-roadix-red">
@@ -288,14 +314,20 @@ export function RegisterForm({
           required
         />
 
-        {error ? (
-          <p
-            role="alert"
-            className="border border-roadix-red/40 bg-roadix-red-soft px-3.5 py-2.5 text-xs font-medium text-roadix-red-dark"
-          >
-            {error}
-          </p>
-        ) : null}
+        <AnimatePresence>
+          {error ? (
+            <motion.p
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2, ease: ROADIX_EASE }}
+              role="alert"
+              className="border border-roadix-red/40 bg-roadix-red-soft px-3.5 py-2.5 text-xs font-medium text-roadix-red-dark"
+            >
+              {error}
+            </motion.p>
+          ) : null}
+        </AnimatePresence>
 
         <ChamferButton
           type="submit"

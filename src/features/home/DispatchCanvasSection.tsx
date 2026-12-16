@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
+import Image from "next/image";
+import { Check, MapPin, Pause, Play, ShieldCheck, Star, Wrench } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { ROADIX_EASE, ScrollReveal } from "@/components/motion/Reveal";
 import { GlitchText } from "@/components/ui/glitch-text";
 
 const dispatchStages = [
@@ -10,41 +13,425 @@ const dispatchStages = [
     name: "Pin Location & Photos",
     summary:
       "Motorist signs in, confirms GPS or drags the OpenStreetMap pin to the exact roadside landmark, and attaches up to 3 diagnostic photos.",
-    telemetry: "PIN 23.7937° N, 90.4066° E",
+    previewTag: "STAGE 01/04 · LOCATION & PHOTOS",
   },
   {
     code: "02",
     name: "Verified Mechanic Match",
     summary:
       "Only admin-verified mechanics who are online can inspect the open queue and atomically accept your roadside request.",
-    telemetry: "MATCH SCORE 0.94 · VERIFIED",
+    previewTag: "STAGE 02/04 · VERIFIED MATCH",
   },
   {
     code: "03",
     name: "Itemized BDT Quote Lock",
     summary:
       "Mechanic enters labor, parts, and fees on arrival. Servicing remains server-locked until you explicitly approve the active quote.",
-    telemetry: "QUOTE v1 · ৳1,450 · APPROVED",
+    previewTag: "STAGE 03/04 · QUOTE GATE",
   },
   {
     code: "04",
     name: "Sequential Rescue & Closure",
     summary:
       "Track arrival, servicing, and completion step by step, record settlement transparently, and submit a 1–5 star workshop rating.",
-    telemetry: "STATUS: COMPLETED · RATED",
+    previewTag: "STAGE 04/04 · TRACK & COMPLETE",
   },
 ] as const;
 
+const quoteRows = [
+  { type: "LABOR", label: "On-site thermal & pressure diagnostic", amount: "৳600" },
+  { type: "PART", label: "Upper radiator hose & stainless clamp", amount: "৳750" },
+  { type: "FEE", label: "Dhaka corridor dispatch fee", amount: "৳100" },
+] as const;
+
+const closureSteps = ["En Route", "Arrived", "Servicing", "Completed"] as const;
+
+function StageOneVisual() {
+  return (
+    <motion.div
+      key="stage-01"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.35, ease: ROADIX_EASE }}
+      className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#f8fafc] p-5 sm:p-6"
+    >
+      {/* Subtle architectural map & highway backdrop */}
+      <Image
+        src="/images/hero-dispatch.jpg"
+        alt="Dhaka corridor architectural map grid"
+        fill
+        sizes="(max-width: 1024px) 100vw, 55vw"
+        className="object-cover object-center opacity-25"
+      />
+      <div className="bg-blueprint-grid pointer-events-none absolute inset-0 opacity-90" />
+
+      {/* Center locking GPS pin reticle */}
+      <div className="relative z-10 my-auto flex flex-col items-center justify-center">
+        <div className="relative flex h-36 w-36 items-center justify-center">
+          {/* Expanding signal rings */}
+          <motion.span
+            initial={{ scale: 0.55, opacity: 0.7 }}
+            animate={{ scale: [0.6, 1.55], opacity: [0.65, 0] }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut" }}
+            aria-hidden="true"
+            className="absolute inset-4 border border-roadix-red"
+          />
+          <motion.span
+            initial={{ scale: 0.55, opacity: 0.5 }}
+            animate={{ scale: [0.6, 1.55], opacity: [0.5, 0] }}
+            transition={{
+              duration: 2.2,
+              delay: 0.9,
+              repeat: Infinity,
+              ease: "easeOut",
+            }}
+            aria-hidden="true"
+            className="absolute inset-4 border border-roadix-navy/50"
+          />
+
+          {/* Locking corner brackets */}
+          <motion.div
+            initial={{ scale: 1.35, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.55, ease: ROADIX_EASE }}
+            className="relative flex h-20 w-20 items-center justify-center border border-roadix-navy/35 bg-white/85 shadow-xs"
+          >
+            <span className="absolute -top-px -left-px h-3 w-3 border-t-2 border-l-2 border-roadix-red" />
+            <span className="absolute -top-px -right-px h-3 w-3 border-t-2 border-r-2 border-roadix-red" />
+            <span className="absolute -bottom-px -left-px h-3 w-3 border-b-2 border-l-2 border-roadix-red" />
+            <span className="absolute -right-px -bottom-px h-3 w-3 border-r-2 border-b-2 border-roadix-red" />
+            <MapPin className="h-7 w-7 text-roadix-red" aria-hidden="true" />
+          </motion.div>
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.25, ease: ROADIX_EASE }}
+          className="mt-2 border border-roadix-navy/25 bg-white px-3 py-1 font-mono text-[11px] font-medium tracking-[0.08em] text-roadix-navy uppercase"
+        >
+          PIN LOCKED · 23.7937° N, 90.4066° E
+        </motion.div>
+      </div>
+
+      {/* Bottom staggered diagnostic photo upload preview cards (clear of bottom-right stage badge) */}
+      <div className="relative z-10 flex flex-wrap items-center gap-2 pb-10 sm:pr-56 sm:pb-0">
+        {["PHOTO 01 // BAY", "PHOTO 02 // TIRE", "PHOTO 03 // DASH"].map(
+          (label, i) => (
+            <motion.div
+              key={label}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.35,
+                delay: 0.35 + i * 0.1,
+                ease: ROADIX_EASE,
+              }}
+              className="flex items-center gap-2 border border-roadix-navy/25 bg-white/95 px-2.5 py-1.5 font-mono text-[10px] font-medium text-roadix-navy"
+            >
+              <span className="h-2 w-2 bg-roadix-red" aria-hidden="true" />
+              <span>{label}</span>
+            </motion.div>
+          ),
+        )}
+      </div>
+    </motion.div>
+  );
+}
+
+function StageTwoVisual() {
+  return (
+    <motion.div
+      key="stage-02"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.35, ease: ROADIX_EASE }}
+      className="bg-blueprint-grid relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#f8fafc] p-5 sm:p-6"
+    >
+      {/* Animated SVG architectural vector route diagram */}
+      <svg
+        viewBox="0 0 640 420"
+        fill="none"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full"
+      >
+        {/* Urban road grid */}
+        <path
+          d="M0 130 H640 M0 280 H640 M180 0 V420 M440 0 V420"
+          stroke="rgba(15, 36, 71, 0.12)"
+          strokeWidth="2"
+        />
+        <path
+          d="M90 60 L180 130 L440 280 L540 340"
+          stroke="rgba(15, 36, 71, 0.14)"
+          strokeWidth="1.5"
+          strokeDasharray="6 6"
+        />
+
+        {/* Dynamic animated rescue vector from matched workshop (150, 110) to motorist (475, 285) */}
+        <motion.path
+          d="M 150 110 L 310 110 L 310 285 L 475 285"
+          stroke="#DC2626"
+          strokeWidth="3.5"
+          strokeLinecap="square"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 1.05, delay: 0.18, ease: ROADIX_EASE }}
+        />
+
+        {/* Secondary workshop lines */}
+        <line
+          x1="475"
+          y1="285"
+          x2="515"
+          y2="105"
+          stroke="rgba(15, 36, 71, 0.25)"
+          strokeWidth="1.5"
+          strokeDasharray="4 4"
+        />
+        <line
+          x1="475"
+          y1="285"
+          x2="165"
+          y2="325"
+          stroke="rgba(15, 36, 71, 0.25)"
+          strokeWidth="1.5"
+          strokeDasharray="4 4"
+        />
+      </svg>
+
+      {/* Matched Workshop Card */}
+      <motion.div
+        initial={{ opacity: 0, x: -16 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.4, delay: 0.15, ease: ROADIX_EASE }}
+        className="relative z-10 mt-8 w-fit border border-roadix-navy bg-roadix-navy px-4 py-3 text-white shadow-sm"
+      >
+        <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.1em] text-red-300 uppercase">
+          <Wrench className="h-3.5 w-3.5 text-roadix-red" aria-hidden="true" />
+          <span>VERIFIED WORKSHOP MATCHED</span>
+        </div>
+        <p className="mt-1 font-display text-sm font-semibold">
+          Banani Corridor Garage · Online
+        </p>
+        <p className="font-mono text-[11px] text-blue-100/80">
+          ATOMIC ACCEPT LOCK ACQUIRED
+        </p>
+      </motion.div>
+
+      {/* Motorist Target Badge */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.65, ease: ROADIX_EASE }}
+        className="relative z-10 mb-7 self-end border border-roadix-red bg-white px-3.5 py-2 font-mono text-[11px] text-roadix-navy-deep shadow-xs sm:mb-8"
+      >
+        <span className="font-semibold text-roadix-red">MOTORIST PIN</span> · EN ROUTE VECTOR
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function StageThreeVisual() {
+  return (
+    <motion.div
+      key="stage-03"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.35, ease: ROADIX_EASE }}
+      className="relative grid h-full w-full items-center gap-4 overflow-hidden bg-white p-5 sm:grid-cols-12 sm:p-6"
+    >
+      {/* Left Nano Banana visual column */}
+      <motion.div
+        initial={{ opacity: 0, x: -14 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.45, ease: ROADIX_EASE }}
+        className="relative hidden h-full min-h-[200px] overflow-hidden border border-roadix-navy/20 sm:col-span-5 sm:block"
+      >
+        <Image
+          src="/images/services/svc-engine.jpg"
+          alt="ROADIX verified mechanic inspecting engine bay for itemized quote"
+          fill
+          sizes="300px"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-roadix-navy-deep/70 via-transparent to-transparent" />
+        <p className="absolute bottom-2.5 left-2.5 font-mono text-[10px] font-medium tracking-[0.09em] text-white uppercase">
+          ON-SITE DIAGNOSTIC
+        </p>
+      </motion.div>
+
+      {/* Right Staggered Itemized Quote Sheet */}
+      <div className="z-10 flex flex-col justify-center space-y-2.5 pb-6 sm:col-span-7 sm:pb-0">
+        <div className="flex items-center justify-between border-b border-roadix-navy/20 pb-2">
+          <span className="font-mono text-[11px] font-semibold tracking-[0.1em] text-roadix-navy uppercase">
+            DIAGNOSTIC QUOTE · v1
+          </span>
+          <motion.span
+            initial={{ scale: 1.12, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.35, delay: 0.55, ease: ROADIX_EASE }}
+            className="inline-flex items-center gap-1 border border-roadix-red bg-roadix-red px-2 py-0.5 font-mono text-[10px] font-semibold text-white uppercase"
+          >
+            <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+            APPROVED GATE
+          </motion.span>
+        </div>
+
+        <div className="divide-y divide-border border border-border bg-[#f8fafc]">
+          {quoteRows.map((row, idx) => (
+            <motion.div
+              key={row.label}
+              initial={{ opacity: 0, x: 14 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{
+                duration: 0.32,
+                delay: 0.12 + idx * 0.11,
+                ease: ROADIX_EASE,
+              }}
+              className="flex items-center justify-between gap-2 px-3 py-2 text-xs"
+            >
+              <div className="min-w-0">
+                <span className="mr-1.5 font-mono text-[10px] font-semibold text-roadix-red">
+                  [{row.type}]
+                </span>
+                <span className="text-roadix-navy-deep">{row.label}</span>
+              </div>
+              <span className="shrink-0 font-mono font-semibold text-roadix-navy-deep">
+                {row.amount}
+              </span>
+            </motion.div>
+          ))}
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.32, delay: 0.48, ease: ROADIX_EASE }}
+          className="flex items-center justify-between bg-roadix-navy px-3.5 py-2.5 text-white"
+        >
+          <span className="font-mono text-[11px] tracking-[0.08em] uppercase">
+            TOTAL BEFORE REPAIR
+          </span>
+          <span className="font-display text-lg font-semibold">৳1,450</span>
+        </motion.div>
+      </div>
+    </motion.div>
+  );
+}
+
+function StageFourVisual() {
+  return (
+    <motion.div
+      key="stage-04"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.35, ease: ROADIX_EASE }}
+      className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-roadix-navy-deep p-5 text-white sm:p-6"
+    >
+      {/* Bespoke Nano Banana recovery truck background */}
+      <Image
+        src="/images/services/svc-towing.jpg"
+        alt="ROADIX flatbed recovery dispatch completed"
+        fill
+        sizes="(max-width: 1024px) 100vw, 55vw"
+        className="object-cover object-center opacity-45"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-roadix-navy-deep via-roadix-navy-deep/75 to-roadix-navy-deep/50" />
+
+      {/* Top closure header */}
+      <motion.div
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: ROADIX_EASE }}
+        className="relative z-10 mt-6 flex items-center justify-between border-b border-white/20 pb-3"
+      >
+        <span className="font-mono text-[11px] font-medium tracking-[0.1em] text-blue-100 uppercase">
+          SEQUENTIAL STATUS TIMELINE
+        </span>
+        <span className="bg-roadix-red px-2 py-0.5 font-mono text-[10px] font-semibold text-white uppercase">
+          COMPLETED ✓
+        </span>
+      </motion.div>
+
+      {/* Center Animated Sequential Progress Bar */}
+      <div className="relative z-10 my-auto space-y-3">
+        <div className="grid grid-cols-4 gap-2">
+          {closureSteps.map((step, idx) => (
+            <motion.div
+              key={step}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.3,
+                delay: 0.1 + idx * 0.12,
+                ease: ROADIX_EASE,
+              }}
+              className="border border-white/25 bg-roadix-navy/90 p-2.5"
+            >
+              <div className="mb-1 flex items-center justify-between font-mono text-[10px] text-red-300">
+                <span>0{idx + 1}</span>
+                <Check className="h-3 w-3 text-white" aria-hidden="true" />
+              </div>
+              <p className="font-mono text-[10px] font-semibold tracking-[0.06em] uppercase">
+                {step}
+              </p>
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="h-1 w-full overflow-hidden bg-white/20">
+          <motion.div
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 1.0, delay: 0.15, ease: ROADIX_EASE }}
+            className="h-full w-full origin-left bg-roadix-red"
+          />
+        </div>
+      </div>
+
+      {/* Bottom settlement & rating card */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, delay: 0.55, ease: ROADIX_EASE }}
+        className="relative z-10 mb-7 flex flex-wrap items-center justify-between gap-2 border border-white/25 bg-white px-3.5 py-2.5 text-roadix-navy-deep sm:mb-8"
+      >
+        <span className="font-mono text-[11px] font-semibold uppercase">
+          CASH SETTLEMENT RECORDED
+        </span>
+        <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-roadix-red">
+          <Star className="h-3.5 w-3.5 fill-roadix-red text-roadix-red" aria-hidden="true" />
+          5.0 / 5 WORKSHOP RATED
+        </span>
+      </motion.div>
+    </motion.div>
+  );
+}
+
 export function DispatchCanvasSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [stageIndex, setStageIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [stageTicks, setStageTicks] = useState<Record<string, number>>({});
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const stageRef = useRef(0);
+  const inViewRef = useRef(false);
 
   useEffect(() => {
-    stageRef.current = stageIndex;
-  }, [stageIndex]);
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inViewRef.current = Boolean(entries[0]?.isIntersecting);
+      },
+      { threshold: 0.15 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -56,167 +443,12 @@ export function DispatchCanvasSection() {
     }
 
     const timer = setInterval(() => {
+      if (!inViewRef.current) return;
       setStageIndex((prev) => (prev + 1) % dispatchStages.length);
-    }, 3600);
+    }, 4200);
 
     return () => clearInterval(timer);
   }, [isPlaying]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    let rafId = 0;
-    let width = 0;
-    let height = 0;
-
-    const syncSize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = rect.width;
-      height = rect.height;
-      canvas.width = Math.max(1, Math.floor(width * dpr));
-      canvas.height = Math.max(1, Math.floor(height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    const resizeObserver = new ResizeObserver(syncSize);
-    resizeObserver.observe(canvas);
-    syncSize();
-
-    const workshopNodes = [
-      { rx: 0.22, ry: 0.24, score: "0.94", winner: true },
-      { rx: 0.78, ry: 0.26, score: "0.81", winner: false },
-      { rx: 0.26, ry: 0.78, score: "0.76", winner: false },
-      { rx: 0.76, ry: 0.74, score: "0.88", winner: false },
-    ];
-
-    const renderFrame = (timeMs: number) => {
-      const activeStage = stageRef.current;
-      const t = reducedMotion ? 0.6 : (timeMs * 0.001) % 100;
-
-      ctx.clearRect(0, 0, width, height);
-
-      const cx = width * 0.5;
-      const cy = height * 0.52;
-
-      ctx.strokeStyle = "rgba(15, 36, 71, 0.12)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(cx, 16);
-      ctx.lineTo(cx, height - 16);
-      ctx.moveTo(16, cy);
-      ctx.lineTo(width - 16, cy);
-      ctx.stroke();
-
-      [0.14, 0.26, 0.38].forEach((factor) => {
-        ctx.beginPath();
-        ctx.arc(cx, cy, Math.min(width, height) * factor, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(15, 36, 71, 0.1)";
-        ctx.stroke();
-      });
-
-      const pulse = reducedMotion ? 0.4 : (t * 0.65) % 1;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 14 + pulse * 38, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(220, 38, 38, ${Math.max(0.08, 0.55 - pulse * 0.5)})`;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      if (activeStage >= 1) {
-        workshopNodes.forEach((node) => {
-          const nx = width * node.rx;
-          const ny = height * node.ry;
-
-          ctx.save();
-          ctx.setLineDash([4, 4]);
-          ctx.beginPath();
-          ctx.moveTo(nx, ny);
-          ctx.lineTo(cx, cy);
-          ctx.strokeStyle = node.winner
-            ? "#0F2447"
-            : "rgba(15, 36, 71, 0.22)";
-          ctx.lineWidth = node.winner ? 1.75 : 1;
-          ctx.stroke();
-          ctx.restore();
-
-          ctx.fillStyle = node.winner ? "#0F2447" : "#FFFFFF";
-          ctx.strokeStyle = "#0F2447";
-          ctx.lineWidth = 1.5;
-          ctx.fillRect(nx - 6, ny - 6, 12, 12);
-          ctx.strokeRect(nx - 6, ny - 6, 12, 12);
-
-          if (node.winner) {
-            ctx.save();
-            ctx.setLineDash([3, 3]);
-            ctx.strokeStyle = "#DC2626";
-            ctx.strokeRect(nx - 14, ny - 14, 28, 28);
-            ctx.restore();
-          }
-
-          ctx.font = "500 11px 'IBM Plex Mono', monospace";
-          ctx.fillStyle = node.winner ? "#0B192C" : "#64748B";
-          ctx.fillText(node.score, nx + 12, ny + 4);
-        });
-      }
-
-      const winX = width * workshopNodes[0]!.rx;
-      const winY = height * workshopNodes[0]!.ry;
-      if (activeStage >= 2) {
-        const midX = (winX + cx) / 2;
-        const midY = (winY + cy) / 2;
-        ctx.fillStyle = "#0F2447";
-        ctx.fillRect(midX - 60, midY - 13, 120, 26);
-        ctx.strokeStyle = "#DC2626";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(midX - 60, midY - 13, 120, 26);
-        ctx.font = "600 10px 'IBM Plex Mono', monospace";
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillText("QUOTE LOCKED ✓", midX - 46, midY + 3.5);
-      }
-
-      if (activeStage === 3) {
-        const travel = reducedMotion ? 0.72 : (t * 0.45) % 1;
-        const mx = winX + (cx - winX) * travel;
-        const my = winY + (cy - winY) * travel;
-
-        ctx.beginPath();
-        ctx.moveTo(winX, winY);
-        ctx.lineTo(mx, my);
-        ctx.strokeStyle = "#DC2626";
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        ctx.fillStyle = "#DC2626";
-        ctx.fillRect(mx - 6, my - 6, 12, 12);
-      }
-
-      ctx.fillStyle = "#DC2626";
-      ctx.beginPath();
-      ctx.arc(cx, cy, 7, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#FFFFFF";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      if (!reducedMotion) {
-        rafId = requestAnimationFrame(renderFrame);
-      }
-    };
-
-    rafId = requestAnimationFrame(renderFrame);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      resizeObserver.disconnect();
-    };
-  }, []);
 
   const currentStage = dispatchStages[stageIndex] ?? dispatchStages[0];
 
@@ -226,10 +458,14 @@ export function DispatchCanvasSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="dispatch"
-      className="border-b border-border bg-white px-5 py-20 sm:px-10 lg:px-14 lg:py-24"
+      className="border-b border-border bg-white px-5 py-16 sm:px-10 lg:px-14 lg:py-24"
     >
-      <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+      <ScrollReveal
+        y={18}
+        className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5"
+      >
         <div>
           <p className="font-mono text-xs font-medium tracking-[0.12em] text-roadix-red uppercase">
             [ 04 {"//"} HOW IT WORKS ]
@@ -247,58 +483,74 @@ export function DispatchCanvasSection() {
           {isPlaying ? (
             <>
               <Pause className="h-3.5 w-3.5 text-roadix-red" aria-hidden="true" />
-              <GlitchText text="Pause Simulation" />
+              <GlitchText text="Pause Preview" />
             </>
           ) : (
             <>
               <Play className="h-3.5 w-3.5 text-roadix-red" aria-hidden="true" />
-              <GlitchText text="Resume Simulation" />
+              <GlitchText text="Auto-Cycle Preview" />
             </>
           )}
         </button>
-      </div>
+      </ScrollReveal>
 
       <div className="grid items-center gap-10 lg:grid-cols-12">
-        {/* Left: Live Blueprint Dispatch Radar Canvas with Red L-Brackets */}
+        {/* Left: Crimson L-Bracketed Animated 4-Stage Workflow Showcase */}
         <div className="lg:col-span-7">
-          <div className="bg-blueprint-grid relative aspect-4/3 w-full border border-roadix-navy/25 bg-[#f8fafc]">
+          <div className="relative min-h-[340px] w-full border border-roadix-red/35 bg-[#f8fafc] sm:aspect-4/3 sm:min-h-0">
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -top-px -left-px z-10 h-6 w-6 border-t-2 border-l-2 border-roadix-red"
+              className="pointer-events-none absolute -top-px -left-px z-20 h-6 w-6 border-t-2 border-l-2 border-roadix-red"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -top-px -right-px z-10 h-6 w-6 border-t-2 border-r-2 border-roadix-red"
+              className="pointer-events-none absolute -top-px -right-px z-20 h-6 w-6 border-t-2 border-r-2 border-roadix-red"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-px -left-px z-10 h-6 w-6 border-b-2 border-l-2 border-roadix-red"
+              className="pointer-events-none absolute -bottom-px -left-px z-20 h-6 w-6 border-b-2 border-l-2 border-roadix-red"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -right-px -bottom-px z-10 h-6 w-6 border-r-2 border-b-2 border-roadix-red"
+              className="pointer-events-none absolute -right-px -bottom-px z-20 h-6 w-6 border-r-2 border-b-2 border-roadix-red"
             />
 
-            <div className="pointer-events-none absolute top-3.5 left-4 z-10 font-mono text-[11px] font-medium tracking-[0.08em] text-roadix-navy uppercase">
-              [ DHAKA DISPATCH RADAR ]
+            {/* Top stage progress bar */}
+            {isPlaying ? (
+              <motion.div
+                key={`progress-${stageIndex}`}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 4.2, ease: "linear" }}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px] origin-left bg-roadix-red"
+              />
+            ) : null}
+
+            <div className="pointer-events-none absolute top-3 left-4 z-20 border border-border bg-white/95 px-2 py-0.5 font-mono text-[10px] font-medium tracking-[0.08em] text-roadix-navy uppercase">
+              [ WORKFLOW PREVIEW {"//"} DHAKA ]
             </div>
 
-            <div className="pointer-events-none absolute right-4 bottom-3.5 z-10 flex items-center gap-2 bg-white/90 px-2.5 py-1 font-mono text-[11px] font-medium tracking-[0.06em] text-roadix-navy uppercase">
+            <div className="pointer-events-none absolute right-4 bottom-3 z-20 flex items-center gap-2 border border-border bg-white/95 px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.06em] text-roadix-navy uppercase">
               <span className="h-2 w-2 bg-roadix-red" aria-hidden="true" />
-              <span>
-                STAGE {currentStage.code}/04 · {currentStage.telemetry}
-              </span>
+              <span>{currentStage.previewTag}</span>
             </div>
 
-            <canvas
-              ref={canvasRef}
-              aria-label="Interactive ROADIX 4-stage roadside dispatch radar"
-              className="h-full w-full"
-            />
+            <AnimatePresence mode="wait">
+              {stageIndex === 0 ? (
+                <StageOneVisual />
+              ) : stageIndex === 1 ? (
+                <StageTwoVisual />
+              ) : stageIndex === 2 ? (
+                <StageThreeVisual />
+              ) : (
+                <StageFourVisual />
+              )}
+            </AnimatePresence>
           </div>
         </div>
 
-        {/* Right: Reticle + Stage Detail + Clickable Stage Tabs */}
+        {/* Right: Rotating Reticle + Clipped Horizontal Stage Copy + Sliding Stage Tabs */}
         <div className="space-y-6 lg:col-span-5">
           <div className="flex items-center gap-3">
             <svg
@@ -319,19 +571,41 @@ export function DispatchCanvasSection() {
               />
               <circle cx="18" cy="18" r="4" fill="#DC2626" />
             </svg>
-            <div>
-              <p className="font-mono text-xs font-medium tracking-[0.08em] text-roadix-red uppercase">
-                STAGE {currentStage.code}
-              </p>
-              <h3 className="font-display text-xl leading-[1.2] font-semibold tracking-[-0.02em] text-roadix-navy-deep sm:text-[1.45rem]">
-                {currentStage.name}
-              </h3>
+
+            <div className="min-w-0 overflow-x-hidden py-0.5">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentStage.code}
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -16 }}
+                  transition={{ duration: 0.25, ease: ROADIX_EASE }}
+                >
+                  <p className="font-mono text-xs font-medium tracking-[0.08em] text-roadix-red uppercase">
+                    STAGE {currentStage.code}
+                  </p>
+                  <h3 className="font-display text-xl leading-[1.2] font-semibold tracking-[-0.02em] text-roadix-navy-deep sm:text-[1.45rem]">
+                    {currentStage.name}
+                  </h3>
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
 
-          <p className="text-[15px] leading-[1.68] tracking-[-0.005em] text-muted-foreground">
-            {currentStage.summary}
-          </p>
+          <div className="min-h-[4.75rem] overflow-x-hidden">
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={`summary-${currentStage.code}`}
+                initial={{ opacity: 0, x: 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -12 }}
+                transition={{ duration: 0.25, ease: ROADIX_EASE }}
+                className="text-[15px] leading-[1.68] tracking-[-0.005em] text-muted-foreground"
+              >
+                {currentStage.summary}
+              </motion.p>
+            </AnimatePresence>
+          </div>
 
           <div className="divide-y divide-border border-t border-b border-border">
             {dispatchStages.map((stage, idx) => {
@@ -346,13 +620,22 @@ export function DispatchCanvasSection() {
                     setStageIndex(idx);
                     setIsPlaying(false);
                   }}
-                  className={`flex w-full cursor-pointer items-center justify-between px-3.5 py-3.5 text-left transition ${
+                  className={`relative flex w-full cursor-pointer items-center justify-between px-3.5 py-3.5 text-left transition-colors ${
                     active
-                      ? "bg-roadix-navy text-white"
+                      ? "text-white"
                       : "bg-white text-roadix-navy/75 hover:bg-[#f8fafc] hover:text-roadix-navy-deep"
                   }`}
                 >
-                  <span className="flex items-center gap-3 font-mono text-xs font-medium tracking-[0.09em] uppercase">
+                  {active ? (
+                    <motion.span
+                      layoutId="dispatch-stage-active"
+                      transition={{ type: "spring", stiffness: 360, damping: 32 }}
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-roadix-navy"
+                    />
+                  ) : null}
+
+                  <span className="relative z-10 flex items-center gap-3 font-mono text-xs font-medium tracking-[0.09em] uppercase">
                     <span
                       className={active ? "text-red-400" : "text-roadix-navy/45"}
                     >
@@ -361,7 +644,7 @@ export function DispatchCanvasSection() {
                     <GlitchText text={stage.name} trigger={stageTicks[stage.code]} />
                   </span>
                   <span
-                    className={`h-2 w-2 ${
+                    className={`relative z-10 h-2 w-2 transition-colors ${
                       active ? "bg-roadix-red" : "bg-border"
                     }`}
                     aria-hidden="true"
