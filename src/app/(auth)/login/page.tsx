@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getServerEnv } from "@/config/env";
 import { LoginForm } from "@/features/auth/LoginForm";
 import { getSession } from "@/server/auth/session";
 import { sanitizeNextPath } from "@/shared/validators/auth";
+
+export const metadata: Metadata = {
+  title: "Sign In",
+  description:
+    "Sign in to your ROADIX account to request roadside help and view repair quotes.",
+};
 
 export const dynamic = "force-dynamic";
 

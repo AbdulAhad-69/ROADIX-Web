@@ -5,7 +5,7 @@ import { HeroSection } from "@/features/home/HeroSection";
 import { ManifestoSection } from "@/features/home/ManifestoSection";
 import { PartnerAndFooterSection } from "@/features/home/PartnerAndFooterSection";
 import { ScrollProgressBar } from "@/features/home/ScrollProgressBar";
-import { ServicesAccordionSection } from "@/features/home/ServicesAccordionSection";
+import { ServicesQuickPickSection } from "@/features/home/ServicesQuickPickSection";
 import { getSession } from "@/server/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -29,12 +29,12 @@ export default async function HomePage() {
       <CommandRail user={user} />
       <ScrollProgressBar />
 
-      {/* Desktop: Dark Blue outer frame + crisp 60% White chamfered main canvas */}
+      {/* Desktop: Dark Blue outer frame + crisp 60% White rounded main canvas (overflow-clip preserves sticky descendants) */}
       <div className="lg:py-3 lg:pr-5 lg:pl-[224px]">
-        <main className="chamfer-md border border-white/20 bg-white text-roadix-navy-deep shadow-xs">
+        <main className="overflow-clip rounded-3xl border border-white/15 bg-white text-roadix-navy-deep shadow-soft-lg">
           <HeroSection isAuthenticated={isAuthenticated} />
           <ManifestoSection />
-          <ServicesAccordionSection isAuthenticated={isAuthenticated} />
+          <ServicesQuickPickSection isAuthenticated={isAuthenticated} />
           <DispatchCanvasSection />
           <PartnerAndFooterSection isAuthenticated={isAuthenticated} />
         </main>

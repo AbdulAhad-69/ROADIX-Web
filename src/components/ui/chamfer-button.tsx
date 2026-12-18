@@ -1,62 +1,45 @@
 "use client";
 
-import { useState } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { motion } from "motion/react";
-import { GlitchText } from "@/components/ui/glitch-text";
+import { ButtonProgressFill } from "@/components/motion/MicroInteractions";
+import { ROADIX_EASE } from "@/components/motion/Reveal";
+import { usePrefersReducedMotion } from "@/components/motion/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
-function PixelChevron({ className }: { className?: string }) {
-  return (
-    <svg
-      width="8"
-      height="9"
-      viewBox="0 0 8 9"
-      fill="currentColor"
-      aria-hidden="true"
-      className={cn(
-        "shrink-0 transition-transform duration-200 group-hover/chamfer:translate-x-0.5",
-        className,
-      )}
-    >
-      <rect x="0" y="0" width="2.5" height="2.5" />
-      <rect x="3" y="3.2" width="2.5" height="2.5" />
-      <rect x="0" y="6.4" width="2.5" height="2.5" />
-    </svg>
-  );
-}
+type ActionVariant = "emergency" | "navy" | "outline-light" | "outline-dark";
+type ActionSize = "md" | "lg";
 
-type ChamferVariant = "emergency" | "navy" | "outline-light" | "outline-dark";
-
-interface ChamferButtonProps {
+export interface ChamferButtonProps {
   label: string;
   href?: string;
   onClick?: () => void;
-  variant?: ChamferVariant;
+  variant?: ActionVariant;
+  size?: ActionSize;
+  icon?: ReactNode;
   className?: string;
   fullWidth?: boolean;
   type?: "button" | "submit" | "reset";
   disabled?: boolean;
+  loading?: boolean;
 }
 
-const outerBorderTone: Record<ChamferVariant, string> = {
+const variantTones: Record<ActionVariant, string> = {
   emergency:
-    "bg-roadix-red hover:drop-shadow-[0_0_14px_rgba(220,38,38,0.5)]",
+    "bg-roadix-red text-white border border-roadix-red shadow-soft-xs hover:bg-roadix-red-dark hover:border-roadix-red-dark hover:shadow-red-cta",
   navy:
-    "bg-roadix-navy hover:drop-shadow-[0_0_12px_rgba(15,36,71,0.35)]",
+    "bg-roadix-navy text-white border border-roadix-navy shadow-soft-xs hover:bg-roadix-navy-deep hover:border-roadix-navy-deep hover:shadow-soft-md",
   "outline-light":
-    "bg-white/60 hover:bg-white hover:drop-shadow-[0_0_12px_rgba(255,255,255,0.28)]",
+    "bg-white/10 text-white border border-white/40 backdrop-blur-sm hover:bg-white hover:text-roadix-navy-deep hover:border-white hover:shadow-soft-sm",
   "outline-dark":
-    "bg-roadix-navy/50 hover:bg-roadix-navy hover:drop-shadow-[0_0_10px_rgba(15,36,71,0.22)]",
+    "bg-white text-roadix-navy-deep border border-roadix-navy/25 shadow-soft-xs hover:bg-roadix-navy hover:text-white hover:border-roadix-navy hover:shadow-soft-sm",
 };
 
-const innerSurfaceTone: Record<ChamferVariant, string> = {
-  emergency: "bg-roadix-red text-white hover:bg-roadix-red-dark",
-  navy: "bg-roadix-navy text-white hover:bg-roadix-navy-deep",
-  "outline-light":
-    "bg-roadix-navy text-white hover:bg-white hover:text-roadix-navy-deep",
-  "outline-dark":
-    "bg-white text-roadix-navy-deep hover:bg-roadix-navy hover:text-white",
+const sizeTones: Record<ActionSize, string> = {
+  md: "min-h-11 px-5 py-2.5 text-sm",
+  lg: "min-h-12 px-6 py-3 text-base",
 };
 
 export function ChamferButton({
@@ -64,36 +47,48 @@ export function ChamferButton({
   href,
   onClick,
   variant = "emergency",
+  size = "md",
+  icon,
   className,
   fullWidth = false,
   type = "button",
   disabled = false,
+  loading = false,
 }: ChamferButtonProps) {
-  const [glitchTick, setGlitchTick] = useState(0);
+  const reducedMotion = usePrefersReducedMotion();
+  const isBlocked = disabled || loading;
 
-  const content = (
+  const visualContent = (
     <motion.span
-      whileTap={disabled ? undefined : { scale: 0.985 }}
-      transition={{ type: "spring", stiffness: 460, damping: 28 }}
+      whileHover={isBlocked || reducedMotion ? undefined : { y: -1 }}
+      whileTap={isBlocked || reducedMotion ? undefined : { scale: 0.985 }}
+      transition={{ duration: 0.18, ease: ROADIX_EASE }}
       className={cn(
-        "group/chamfer chamfer-sm inline-flex p-[1px] transition-all duration-200",
-        outerBorderTone[variant],
+        "group/cta relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-xl font-sans font-semibold tracking-normal transition-all duration-200",
+        sizeTones[size],
+        variantTones[variant],
         fullWidth ? "w-full" : "w-fit",
-        disabled && "pointer-events-none opacity-50",
+        isBlocked && "pointer-events-none opacity-60",
         className,
       )}
-      onMouseEnter={() => setGlitchTick((n) => n + 1)}
-      onFocus={() => setGlitchTick((n) => n + 1)}
     >
-      <span
-        className={cn(
-          "chamfer-sm flex h-10 w-full items-center justify-center gap-2.5 px-5 font-tech text-xs font-medium tracking-[0.11em] uppercase transition-colors duration-200",
-          innerSurfaceTone[variant],
-        )}
-      >
-        <PixelChevron />
-        <GlitchText text={label} trigger={glitchTick} className="tabular-nums" />
-      </span>
+      <ButtonProgressFill active={loading} />
+      {loading ? (
+        <span
+          className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent"
+          aria-hidden="true"
+        />
+      ) : icon ? (
+        <span className="inline-flex shrink-0 items-center" aria-hidden="true">
+          {icon}
+        </span>
+      ) : (
+        <ChevronRight
+          className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover/cta:translate-x-0.5"
+          aria-hidden="true"
+        />
+      )}
+      <span className="text-center leading-snug">{label}</span>
     </motion.span>
   );
 
@@ -102,12 +97,14 @@ export function ChamferButton({
       <Link
         href={href}
         aria-label={label}
+        aria-disabled={isBlocked || undefined}
         className={cn(
-          "inline-block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-roadix-red",
+          "inline-flex rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-roadix-red",
           fullWidth && "w-full",
+          isBlocked && "pointer-events-none",
         )}
       >
-        {content}
+        {visualContent}
       </Link>
     );
   }
@@ -115,15 +112,16 @@ export function ChamferButton({
   return (
     <button
       type={type}
-      disabled={disabled}
+      disabled={isBlocked}
+      aria-busy={loading || undefined}
       onClick={onClick}
       aria-label={label}
       className={cn(
-        "inline-block cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-roadix-red",
+        "inline-flex cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-roadix-red disabled:cursor-not-allowed",
         fullWidth && "w-full",
       )}
     >
-      {content}
+      {visualContent}
     </button>
   );
 }

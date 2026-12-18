@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * ROADIX Web — Architectural 60-30-10 Light Theme Design System
+ * ROADIX Web — Softened 60-30-10 Light Theme Design System
  * 60% Pure White & Crisp Neutral Canvas (#FFFFFF / #F8FAFC)
  * 30% Authoritative Dark Blue (#0F2447 / #0B192C / #163361)
  * 10% ROADIX Signal Red (#DC2626 / #B91C1C)
@@ -21,13 +21,13 @@
   --secondary: #e6edf7;
   --secondary-foreground: #0f2447;
 
-  /* Hairlines & Neutral ink */
+  /* Soft Borders & Neutral Ink */
   --muted: #f1f5f9;
   --muted-foreground: #475569;
   --accent: #e6edf7;
   --accent-foreground: #0f2447;
-  --border: #d5dfec;
-  --input: #b6c4d8;
+  --border: #dce4f0;
+  --input: #c2cfe0;
   --ring: #0f2447;
 
   /* 10% ROADIX Red */
@@ -37,16 +37,50 @@
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
 
-  --radius: 0px;
+  /* Supporting Semantic Status Tints */
+  --status-success-bg: #ecfdf5;
+  --status-success-ink: #047857;
+  --status-success-border: #a7f3d0;
+  --status-warning-bg: #fffbeb;
+  --status-warning-ink: #b45309;
+  --status-warning-border: #fde68a;
+
+  /* Concentric Radii System (R_inner = max(7px, R_outer - border - padding)) */
+  --radius: 0.75rem;
+  --radius-control: 0.75rem;
+  --radius-control-inner: 0.4375rem;
+  --radius-micro: 0.5rem;
+  --radius-card-inset-sm: 0.6875rem;
+  --radius-card: 1rem;
+  --radius-panel: 1.25rem;
+  --radius-shell: 1.5rem;
+  --radius-pill: 9999px;
+
+  /* Soft Navy-Tinted Elevation Shadows */
+  --shadow-soft-xs: 0 1px 2px rgba(11, 25, 44, 0.05);
+  --shadow-soft-sm:
+    0 4px 14px -3px rgba(11, 25, 44, 0.07),
+    0 1px 3px rgba(11, 25, 44, 0.04);
+  --shadow-soft-md:
+    0 14px 32px -8px rgba(11, 25, 44, 0.1),
+    0 4px 12px -2px rgba(11, 25, 44, 0.04);
+  --shadow-soft-lg:
+    0 24px 52px -14px rgba(11, 25, 44, 0.15),
+    0 8px 20px -4px rgba(11, 25, 44, 0.05);
+  --shadow-ambient-navy:
+    0 18px 44px -12px rgba(15, 36, 71, 0.22),
+    0 4px 14px -2px rgba(11, 25, 44, 0.08);
+  --shadow-red-cta: 0 10px 24px -6px rgba(220, 38, 38, 0.34);
 }
 
 @theme inline {
-  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-tech: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-background: var(--background);
+  --color-surface-subtle: var(--surface-subtle);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -74,6 +108,22 @@
   --color-roadix-red: #dc2626;
   --color-roadix-red-dark: #b91c1c;
   --color-roadix-red-soft: #fef2f2;
+
+  /* Supporting semantic status colors */
+  --color-status-success-bg: var(--status-success-bg);
+  --color-status-success-ink: var(--status-success-ink);
+  --color-status-success-border: var(--status-success-border);
+  --color-status-warning-bg: var(--status-warning-bg);
+  --color-status-warning-ink: var(--status-warning-ink);
+  --color-status-warning-border: var(--status-warning-border);
+
+  /* Soft elevation shadow utilities */
+  --shadow-soft-xs: var(--shadow-soft-xs);
+  --shadow-soft-sm: var(--shadow-soft-sm);
+  --shadow-soft-md: var(--shadow-soft-md);
+  --shadow-soft-lg: var(--shadow-soft-lg);
+  --shadow-ambient-navy: var(--shadow-ambient-navy);
+  --shadow-red-cta: var(--shadow-red-cta);
 }
 
 @layer base {
@@ -110,6 +160,7 @@
 
   ::-webkit-scrollbar-thumb {
     background: #334155;
+    border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
@@ -135,56 +186,38 @@
   }
 }
 
-/* Signature 45-degree chamfered geometry */
-.chamfer-sm {
-  clip-path: polygon(
-    0 0,
-    calc(100% - 9px) 0,
-    100% 9px,
-    100% 100%,
-    9px 100%,
-    0 calc(100% - 9px)
-  );
-}
-
-.chamfer-md {
-  clip-path: polygon(
-    0 0,
-    calc(100% - 16px) 0,
-    100% 16px,
-    100% 100%,
-    16px 100%,
-    0 calc(100% - 16px)
-  );
-}
-
-/* Crisp technical blueprint grid background */
+/* Soft subtle blueprint dot/grid backdrop */
 .bg-blueprint-grid {
   background-image:
-    linear-gradient(to right, rgba(15, 36, 71, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 36, 71, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(15, 36, 71, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 36, 71, 0.04) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
-/* Kinetic glitch chromatic micro-flash during active scramble */
-@keyframes glitch-chromatic {
+/* Controlled frosted glass surfaces strictly for floating overlays */
+.surface-frosted {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.surface-frosted-navy {
+  background: rgba(15, 36, 71, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+@keyframes shimmer-sweep {
   0% {
-    text-shadow:
-      1px 0 rgba(220, 38, 38, 0.7),
-      -1px 0 rgba(15, 36, 71, 0.45);
-  }
-  50% {
-    text-shadow:
-      -1px 0 rgba(220, 38, 38, 0.75),
-      1px 0 rgba(15, 36, 71, 0.5);
+    transform: translateX(-100%);
   }
   100% {
-    text-shadow: none;
+    transform: translateX(100%);
   }
 }
 
-.glitch-flash {
-  animation: glitch-chromatic 140ms steps(2, end);
+.animate-shimmer-sweep {
+  animation: shimmer-sweep 1.8s ease-in-out infinite;
 }
 
 @keyframes slow-spin {
@@ -221,13 +254,32 @@
     box-shadow: 0 0 8px rgba(220, 38, 38, 0.7);
   }
   50% {
-    opacity: 0.4;
+    opacity: 0.45;
     box-shadow: 0 0 2px rgba(220, 38, 38, 0.2);
   }
 }
 
 .animate-beacon {
   animation: beacon-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 @keyframes corridor-sweep {
@@ -256,10 +308,11 @@
     scroll-behavior: auto;
   }
   .animate-reticle,
-  .glitch-flash,
   .animate-route-enter,
   .animate-beacon,
-  .animate-corridor-sweep {
+  .animate-pulse-ring,
+  .animate-corridor-sweep,
+  .animate-shimmer-sweep {
     animation: none;
   }
 }

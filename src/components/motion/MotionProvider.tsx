@@ -9,6 +9,7 @@ import {
 } from "react";
 import Lenis from "lenis";
 import { MotionConfig } from "motion/react";
+import { ToastProvider } from "@/components/ui/toast";
 
 interface ScrollToOptions {
   offset?: number;
@@ -139,7 +140,7 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <SmoothScrollContext.Provider value={{ scrollToTarget }}>
-        {children}
+        <ToastProvider>{children}</ToastProvider>
       </SmoothScrollContext.Provider>
     </MotionConfig>
   );

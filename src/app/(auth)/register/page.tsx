@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getServerEnv } from "@/config/env";
 import { RegisterForm } from "@/features/auth/RegisterForm";
 import { sanitizeRequestedRole } from "@/server/auth/roles";
 import { getSession } from "@/server/auth/session";
+
+export const metadata: Metadata = {
+  title: "Create Account",
+  description:
+    "Create your ROADIX motorist or workshop account to get verified roadside assistance.",
+};
 
 export const dynamic = "force-dynamic";
 

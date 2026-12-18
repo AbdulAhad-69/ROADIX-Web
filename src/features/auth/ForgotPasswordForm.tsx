@@ -4,13 +4,17 @@ import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ROADIX_EASE } from "@/components/motion/Reveal";
+import { usePrefersReducedMotion } from "@/components/motion/use-reduced-motion";
 import { ChamferButton } from "@/components/ui/chamfer-button";
-import { GlitchText } from "@/components/ui/glitch-text";
+import { AlertBanner } from "@/components/ui/feedback";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
 import { forgotPasswordSchema } from "@/shared/validators/auth";
 
 export function ForgotPasswordForm() {
+  const { toast } = useToast();
+  const reducedMotion = usePrefersReducedMotion();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -35,12 +39,19 @@ export function ForgotPasswordForm() {
         redirectTo: `${window.location.origin}/reset-password`,
       });
       if (res.error) {
-        throw new Error(res.error.message ?? "Could not send recovery link.");
+        throw new Error(res.error.message ?? "Could not send reset link.");
       }
       setSent(true);
+      toast({
+        title: "Reset link sent",
+        description: "Check your inbox and spam folder for the link.",
+        variant: "success",
+      });
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not process reset request.",
+        err instanceof Error
+          ? err.message
+          : "Could not process your request. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -50,15 +61,12 @@ export function ForgotPasswordForm() {
   return (
     <div className="space-y-6">
       <div className="space-y-1.5">
-        <p className="font-mono text-[11px] font-medium tracking-[0.12em] text-roadix-red uppercase">
-          [ AUTH // RECOVERY ]
-        </p>
-        <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-roadix-navy-deep">
+        <h2 className="font-display text-2xl font-bold tracking-[-0.025em] text-roadix-navy-deep">
           Reset your password
         </h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          Enter your registered email address to receive a time-limited password
-          recovery link.
+        <p className="text-sm leading-relaxed text-slate-600">
+          Enter the email you used to sign up and we&apos;ll send you a reset
+          link.
         </p>
       </div>
 
@@ -66,21 +74,27 @@ export function ForgotPasswordForm() {
         {sent ? (
           <motion.div
             key="sent"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.25, ease: ROADIX_EASE }}
-            className="space-y-4 border border-roadix-navy/30 bg-roadix-navy-soft p-4 text-xs leading-relaxed text-roadix-navy"
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{
+              duration: reducedMotion ? 0.01 : 0.25,
+              ease: ROADIX_EASE,
+            }}
+            className="space-y-4"
           >
-            <p className="font-mono font-semibold uppercase">
-              [ RECOVERY DISPATCHED ]
-            </p>
-            <p>
-              If an account exists for <strong>{email}</strong>, a reset link has
-              been generated. In local development, check the Next.js server terminal
-              for the signed recovery URL.
-            </p>
-            <ChamferButton label="RETURN TO SIGN IN" href="/login" variant="navy" />
+            <AlertBanner
+              variant="success"
+              title="Reset link sent"
+              description="If an account matches this email, a password reset link has been sent. Please check your inbox and spam folder."
+            />
+            <ChamferButton
+              label="Back to Sign In"
+              href="/login"
+              variant="navy"
+              size="lg"
+              fullWidth
+            />
           </motion.div>
         ) : (
           <motion.form
@@ -88,6 +102,7 @@ export function ForgotPasswordForm() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: reducedMotion ? 0.01 : 0.2 }}
             onSubmit={handleSubmit}
             className="space-y-4"
             noValidate
@@ -96,38 +111,53 @@ export function ForgotPasswordForm() {
               id="email"
               type="email"
               autoComplete="email"
-              label="Registered Email"
-              placeholder="you@roadix.bd"
+              label="Email Address"
+              placeholder="you@example.com"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (fieldError) setFieldError(undefined);
+              }}
               error={fieldError}
               required
             />
 
-            {error ? (
-              <p
-                role="alert"
-                className="border border-roadix-red/40 bg-roadix-red-soft px-3.5 py-2.5 text-xs font-medium text-roadix-red-dark"
-              >
-                {error}
-              </p>
-            ) : null}
+            <AnimatePresence>
+              {error ? (
+                <motion.div
+                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                  animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                  transition={{
+                    duration: reducedMotion ? 0.01 : 0.2,
+                    ease: ROADIX_EASE,
+                  }}
+                >
+                  <AlertBanner variant="error" description={error} />
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
 
             <ChamferButton
               type="submit"
-              label={loading ? "SENDING LINK..." : "SEND RESET LINK"}
+              label={loading ? "Sending reset link..." : "Send Reset Link"}
               variant="navy"
+              size="lg"
               fullWidth
+              loading={loading}
               disabled={loading}
             />
           </motion.form>
         )}
       </AnimatePresence>
 
-      <p className="border-t border-border pt-4 text-center font-mono text-xs text-muted-foreground">
-        REMEMBERED IT?{" "}
-        <Link href="/login" className="font-semibold text-roadix-red hover:underline">
-          <GlitchText text="BACK TO SIGN IN" />
+      <p className="flex flex-wrap items-center justify-center gap-1 border-t border-border/80 pt-4 text-center font-sans text-sm text-slate-600">
+        <span>Remembered your password?</span>
+        <Link
+          href="/login"
+          className="inline-flex min-h-11 items-center rounded-lg px-2 font-semibold text-roadix-red-dark underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-roadix-red"
+        >
+          Back to Sign In
         </Link>
       </p>
     </div>

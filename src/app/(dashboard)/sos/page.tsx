@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SosIntakeForm } from "@/features/sos/SosIntakeForm";
 import { getSession } from "@/server/auth/session";
@@ -6,6 +7,12 @@ import { listUserVehicles } from "@/server/services/vehicles.service";
 import { isServiceCategoryId } from "@/shared/validators/requests";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Get Roadside Help",
+  description:
+    "Request verified roadside assistance in Bangladesh in three calm steps.",
+};
 
 export default async function SosPage({
   searchParams,

@@ -3,6 +3,8 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { Minus, Plus } from "lucide-react";
+import { usePrefersReducedMotion } from "@/components/motion/use-reduced-motion";
 import { DHAKA_DEFAULT_COORDS } from "@/shared/constants/roadix";
 
 interface DhakaLocationMapProps {
@@ -20,11 +22,11 @@ function roundCoord(value: number): number {
 function createRoadixMarkerIcon(): L.DivIcon {
   return L.divIcon({
     className: "roadix-map-pin",
-    iconSize: [28, 28],
-    iconAnchor: [14, 14],
-    html: `<div style="position:relative;width:28px;height:28px;display:flex;align-items:center;justify-content:center;">
-      <span style="position:absolute;inset:0;border:2px solid #DC2626;background:rgba(220,38,38,0.16);"></span>
-      <span style="width:10px;height:10px;background:#DC2626;border:2px solid #FFFFFF;box-shadow:0 0 0 1px #0F2447;"></span>
+    iconSize: [36, 36],
+    iconAnchor: [18, 18],
+    html: `<div style="position:relative;width:36px;height:36px;display:flex;align-items:center;justify-content:center;">
+      <span style="position:absolute;inset:0;border-radius:9999px;border:2px solid #DC2626;background:rgba(220,38,38,0.18);box-shadow:0 4px 12px rgba(220,38,38,0.24);"></span>
+      <span style="position:relative;width:14px;height:14px;border-radius:9999px;background:#DC2626;border:2.5px solid #FFFFFF;box-shadow:0 2px 6px rgba(11,25,44,0.35);"></span>
     </div>`,
   });
 }
@@ -34,12 +36,13 @@ export function DhakaLocationMap({
   longitude,
   interactive = true,
   onChange,
-  heightClassName = "h-[320px] sm:h-[360px]",
+  heightClassName = "h-[280px] sm:h-[340px]",
 }: DhakaLocationMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
   const onChangeRef = useRef(onChange);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -55,7 +58,8 @@ export function DhakaLocationMap({
     const map = L.map(container, {
       center: [initialLat, initialLng],
       zoom: latitude !== null && longitude !== null ? 15 : 13,
-      scrollWheelZoom: interactive,
+      scrollWheelZoom: false,
+      zoomControl: false,
     });
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -73,8 +77,12 @@ export function DhakaLocationMap({
     }
 
     mapRef.current = map;
+    const rafId = requestAnimationFrame(() => {
+      map.invalidateSize();
+    });
 
     return () => {
+      cancelAnimationFrame(rafId);
       map.remove();
       mapRef.current = null;
       markerRef.current = null;
@@ -117,19 +125,53 @@ export function DhakaLocationMap({
     }
 
     map.setView([latitude, longitude], Math.max(map.getZoom(), 14), {
-      animate: true,
+      animate: !prefersReducedMotion,
     });
-  }, [latitude, longitude, interactive]);
+  }, [latitude, longitude, interactive, prefersReducedMotion]);
 
   return (
-    <div
-      className={`relative w-full isolate overflow-hidden border border-roadix-navy/25 bg-surface-subtle ${heightClassName}`}
-    >
+    <div className="space-y-2.5">
       <div
-        ref={containerRef}
-        aria-label="Dhaka breakdown location map"
-        className="h-full w-full"
-      />
+        className={`relative w-full isolate overflow-hidden rounded-2xl border border-border/80 bg-surface-subtle shadow-soft-sm ${heightClassName}`}
+      >
+        <div
+          ref={containerRef}
+          aria-label="Breakdown location map"
+          className="h-full w-full"
+        />
+
+        {/* Accessible 44x44px zoom buttons so page scrolling is never hijacked */}
+        <div
+          className="absolute top-3 right-3 z-[1000] flex flex-col gap-1.5"
+          role="group"
+          aria-label="Map zoom controls"
+        >
+          <button
+            type="button"
+            onClick={() => mapRef.current?.zoomIn()}
+            aria-label="Zoom in map"
+            className="surface-frosted inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[10px] border border-border/90 text-roadix-navy-deep shadow-soft-sm transition hover:border-roadix-navy hover:bg-roadix-navy hover:text-white active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-roadix-red"
+          >
+            <Plus className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => mapRef.current?.zoomOut()}
+            aria-label="Zoom out map"
+            className="surface-frosted inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[10px] border border-border/90 text-roadix-navy-deep shadow-soft-sm transition hover:border-roadix-navy hover:bg-roadix-navy hover:text-white active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-roadix-red"
+          >
+            <Minus className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      {interactive ? (
+        <p className="text-sm leading-relaxed text-slate-600">
+          Tap anywhere on the map or drag the red pin to your exact spot. Use the{" "}
+          <span className="font-semibold text-roadix-navy">+</span> and{" "}
+          <span className="font-semibold text-roadix-navy">-</span> buttons to zoom.
+        </p>
+      ) : null}
     </div>
   );
 }
